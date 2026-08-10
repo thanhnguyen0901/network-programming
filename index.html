@@ -3,20 +3,21 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Ôn tập Lập trình mạng C# - 12 bài Client Server TCP</title>
+    <title>Ôn thi thực hành INT1427</title>
     <style>
         :root {
-            --bg: #f4efe6;
-            --panel: #fffaf2;
-            --panel-strong: #fff;
-            --text: #1f2933;
-            --muted: #52606d;
-            --accent: #b45309;
-            --accent-soft: #f59e0b;
-            --border: #e7d7bf;
-            --code-bg: #1e293b;
-            --code-text: #e2e8f0;
-            --shadow: 0 18px 40px rgba(87, 62, 28, 0.12);
+            --bg: #f6f8fb;
+            --surface: #ffffff;
+            --surface-soft: #eef6f4;
+            --text: #17212b;
+            --muted: #5f6f7e;
+            --accent: #0f766e;
+            --accent-strong: #115e59;
+            --accent-warm: #c2410c;
+            --border: #d7e1e8;
+            --code-bg: #111827;
+            --code-text: #e5e7eb;
+            --shadow: 0 18px 42px rgba(23, 33, 43, 0.10);
         }
 
         * {
@@ -32,180 +33,270 @@
             font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
             color: var(--text);
             background:
-                radial-gradient(circle at top left, rgba(245, 158, 11, 0.18), transparent 26%),
-                linear-gradient(180deg, #f9f3e8 0%, #f4efe6 45%, #efe7da 100%);
+                linear-gradient(180deg, #f6f8fb 0%, #edf4f2 48%, #f7f7f2 100%);
             line-height: 1.65;
+            overflow-x: hidden;
         }
 
         .page {
-            width: min(1180px, calc(100% - 32px));
+            width: min(1200px, calc(100% - 32px));
             margin: 0 auto;
             padding: 32px 0 56px;
         }
 
         .hero,
-        .toc,
-        .exercise {
-            background: var(--panel);
+        .tabs,
+        .panel-section,
+        .file-card {
+            background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 24px;
+            border-radius: 8px;
             box-shadow: var(--shadow);
         }
 
         .hero {
-            padding: 36px 32px;
-            background:
-                linear-gradient(135deg, rgba(180, 83, 9, 0.12), rgba(255, 250, 242, 0.94)),
-                var(--panel);
+            padding: 34px 32px;
+            border-top: 5px solid var(--accent);
         }
 
         .hero h1 {
-            margin: 0 0 12px;
+            margin: 0 0 6px;
             font-size: clamp(2rem, 4vw, 3rem);
             line-height: 1.15;
+            letter-spacing: 0;
         }
 
         .hero p {
             margin: 0;
-            max-width: 860px;
             color: var(--muted);
-            font-size: 1.05rem;
+            font-size: 1.08rem;
         }
 
-        .toc {
-            margin-top: 24px;
-            padding: 28px 32px;
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0;
+            padding: 14px;
         }
 
-        .toc h2 {
-            margin: 0 0 14px;
-            font-size: 1.45rem;
+        .tab-button,
+        .copy-button {
+            min-height: 42px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
         }
 
-        .toc ol {
-            margin: 0;
-            padding-left: 20px;
-            columns: 2;
-            gap: 32px;
+        .tab-button {
+            flex: 1 1 230px;
+            padding: 10px 14px;
+            color: var(--accent-strong);
+            background: var(--surface-soft);
         }
 
-        .toc li {
-            margin: 0 0 10px;
-            break-inside: avoid;
+        .tab-button:hover,
+        .tab-button:focus-visible {
+            border-color: var(--accent);
+            transform: translateY(-1px);
         }
 
-        a {
-            color: var(--accent);
-            text-decoration: none;
-            font-weight: 600;
+        .tab-button.active {
+            color: #ffffff;
+            background: var(--accent);
+            border-color: var(--accent);
         }
 
-        a:hover,
-        a:focus {
-            text-decoration: underline;
+        .tab-panel {
+            display: none;
         }
 
-        main {
-            margin-top: 24px;
+        .tab-panel.active {
             display: grid;
-            gap: 24px;
+            gap: 20px;
+            min-width: 0;
         }
 
-        .exercise {
-            padding: 28px 32px 32px;
+        .panel-section {
+            padding: 26px 30px 30px;
+            min-width: 0;
+            max-width: 100%;
         }
 
-        .exercise h2 {
-            margin: 0 0 18px;
-            font-size: 1.7rem;
+        .section-title {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
         }
 
-        .exercise h3 {
-            margin: 20px 0 10px;
-            font-size: 1.1rem;
+        h2,
+        h3 {
+            margin: 0;
+            line-height: 1.25;
+            letter-spacing: 0;
         }
 
-        .exercise p,
-        .exercise ul,
-        .exercise ol {
-            margin: 10px 0;
+        h2 {
+            font-size: clamp(1.35rem, 2.5vw, 1.75rem);
         }
 
-        .exercise code {
+        h3 {
+            font-size: 1.08rem;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 10px;
+            margin: 0;
+        }
+
+        .info-item {
+            display: grid;
+            grid-template-columns: 110px 1fr;
+            gap: 10px;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: #fbfdfe;
+        }
+
+        .info-item dt {
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        .info-item dd {
+            margin: 0;
+            font-weight: 700;
+        }
+
+        .mermaid-box {
+            padding: 18px;
+            margin: 14px 0 18px;
+            overflow-x: auto;
+            max-width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: #fbfdfe;
+        }
+
+        .mermaid-preview {
+            min-width: 680px;
+            text-align: center;
+        }
+
+        .file-list {
+            display: grid;
+            gap: 16px;
+            min-width: 0;
+        }
+
+        .file-card {
+            padding: 16px;
+            box-shadow: none;
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        .file-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .file-name {
+            display: inline-flex;
+            align-items: center;
+            min-height: 36px;
+            padding: 6px 10px;
+            border-radius: 8px;
+            background: var(--surface-soft);
+            color: var(--accent-strong);
             font-family: Consolas, "Courier New", monospace;
+            font-weight: 700;
+        }
+
+        .copy-button {
+            padding: 8px 12px;
+            color: #ffffff;
+            background: var(--accent-strong);
+            border-color: var(--accent-strong);
+        }
+
+        .copy-button:hover,
+        .copy-button:focus-visible {
+            background: var(--accent);
+            border-color: var(--accent);
+            transform: translateY(-1px);
+        }
+
+        .copy-button.copied {
+            background: var(--accent-warm);
+            border-color: var(--accent-warm);
         }
 
         pre {
-            margin: 12px 0 0;
+            margin: 0;
             padding: 18px 20px;
-            border-radius: 18px;
             overflow-x: auto;
+            max-width: 100%;
+            min-width: 0;
+            border-radius: 8px;
             background: var(--code-bg);
             color: var(--code-text);
-            border: 1px solid rgba(226, 232, 240, 0.12);
+            border: 1px solid rgba(229, 231, 235, 0.16);
         }
 
         pre code {
             display: block;
+            width: max-content;
+            min-width: 100%;
             white-space: pre;
+            font-family: Consolas, "Courier New", monospace;
             font-size: 0.94rem;
             line-height: 1.55;
         }
 
-        pre.copy-ready {
-            position: relative;
-            padding-top: 54px;
+        .raw-source {
+            display: none;
         }
 
-        .copy-button {
-            position: absolute;
-            top: 12px;
-            right: 12px;
-            border: 1px solid rgba(226, 232, 240, 0.24);
-            background: rgba(15, 23, 42, 0.92);
-            color: #f8fafc;
-            border-radius: 999px;
-            padding: 8px 14px;
-            font: inherit;
-            font-size: 0.9rem;
-            cursor: pointer;
-            transition: background-color 0.2s ease, transform 0.2s ease;
-        }
-
-        .copy-button:hover,
-        .copy-button:focus {
-            background: rgba(30, 41, 59, 0.98);
-            transform: translateY(-1px);
-        }
-
-        .back-top {
-            margin-top: 16px;
-            display: inline-block;
-        }
-
-        @media (max-width: 900px) {
-            .toc ol {
-                columns: 1;
-            }
-        }
-
-        @media (max-width: 640px) {
+        @media (max-width: 700px) {
             .page {
-                width: min(100% - 20px, 1180px);
-                padding-top: 20px;
+                width: min(100% - 20px, 1200px);
+                padding: 20px 0 40px;
             }
 
             .hero,
-            .toc,
-            .exercise {
-                border-radius: 18px;
+            .panel-section {
+                padding: 22px 18px;
             }
 
-            .hero,
-            .toc,
-            .exercise {
-                padding-left: 18px;
-                padding-right: 18px;
+            .tabs {
+                padding: 10px;
+            }
+
+            .tab-button {
+                flex-basis: 100%;
+            }
+
+            .info-item {
+                grid-template-columns: 1fr;
+                gap: 2px;
+            }
+
+            .file-card {
+                padding: 12px;
             }
 
             pre {
@@ -216,2033 +307,1317 @@
 </head>
 <body>
     <div class="page">
-        <header class="hero" id="top">
-            <h1>Lập trình mạng C# - Client Server TCP</h1>
-            <p>Tổng hợp 12 bài ôn tập theo mô hình TCP Client/Server với C#</p>
+        <header class="hero">
+            <h1>Ôn thi thực hành INT1427</h1>
+            <p>Kiến trúc và Thiết kế phần mềm</p>
         </header>
 
-        <nav class="toc" aria-label="Mục lục bài tập">
-            <h2>Mục lục</h2>
-            <ol>
-                <li><a href="#bai-1">Bài 1 - Chuyển đổi hệ cơ số</a></li>
-                <li><a href="#bai-2">Bài 2 - Tính tổng các chữ số</a></li>
-                <li><a href="#bai-3">Bài 3 - Phân tích thừa số nguyên tố</a></li>
-                <li><a href="#bai-4">Bài 4 - Liệt kê số nguyên tố nhỏ hơn n</a></li>
-                <li><a href="#bai-5">Bài 5 - Số thuận nghịch có sáu chữ số</a></li>
-                <li><a href="#bai-6">Bài 6 - Phần tử xuất hiện đúng một lần</a></li>
-                <li><a href="#bai-7">Bài 7 - Phần tử xuất hiện đúng hai lần</a></li>
-                <li><a href="#bai-8">Bài 8 - Đếm số lần xuất hiện</a></li>
-                <li><a href="#bai-9">Bài 9 - Đếm số từ trong xâu</a></li>
-                <li><a href="#bai-10">Bài 10 - Số nguyên tố 5 chữ số theo tổng chữ số</a></li>
-                <li><a href="#bai-11">Bài 11 - Fibonacci nhỏ hơn n là số nguyên tố</a></li>
-                <li><a href="#bai-12">Bài 12 - Tổng chữ số và thừa số nguyên tố</a></li>
-            </ol>
+        <nav class="tabs" aria-label="Chọn mã đề">
+            <button class="tab-button active" type="button" data-tab="exam-04">Đề 04 – Factory Method</button>
+            <button class="tab-button" type="button" data-tab="exam-05">Đề 05 – Builder</button>
+            <button class="tab-button" type="button" data-tab="exam-06">Đề 06 – Prototype</button>
         </nav>
 
         <main>
-            <section id="bai-1" class="exercise">
-                <h2>Bài 1</h2>
-                <h3>Đề câu 1</h3>
-                <p>Viết chương trình chuyển đổi một số tự nhiên ở hệ cơ số 10 thành số ở hệ cơ số <code>b</code> bất kỳ với điều kiện <code>1 &lt; b &lt;= 24</code>.</p>
+            <section id="exam-04" class="tab-panel active" aria-labelledby="tab-04">
+                <article class="panel-section">
+                    <div class="section-title">
+                        <h2>Thông tin đề</h2>
+                    </div>
+                    <dl class="info-grid">
+                        <div class="info-item"><dt>Bài toán</dt><dd>Xử lý thanh toán</dd></div>
+                        <div class="info-item"><dt>Dữ liệu</dt><dd>Mock trực tiếp trong code</dd></div>
+                        <div class="info-item"><dt>Tên project</dt><dd>PaymentProcessing</dd></div>
+                    </dl>
+                </article>
 
-                <h3>Code C# Server</h3>
-                <pre><code class="language-csharp">using System;
-using System.Net;
-using System.Net.Sockets;
-using System.Text;
+                <article class="panel-section">
+                    <div class="section-title">
+                        <h2>Section 1 – Cau1_ClassDiagram.md</h2>
+                        <button class="copy-button" type="button" data-copy-source="exam-04-diagram-md">Copy Markdown</button>
+                    </div>
+                    <div class="mermaid-box">
+                        <div class="mermaid-preview" data-mermaid-source="exam-04-mermaid"></div>
+                    </div>
+                    <pre><code id="exam-04-diagram-view" class="language-markdown"></code></pre>
+                </article>
 
-namespace ServerApp
-{
-    internal class Program
-    {
-        private const int Port = 5000;
-        private const string Digits = "0123456789ABCDEFGHIJKLMN";
+                <article class="panel-section">
+                    <div class="section-title">
+                        <h2>Section 2 – Source Code C#</h2>
+                    </div>
+                    <div class="file-list" data-file-list="exam-04"></div>
+                </article>
 
-        static void Main()
-        {
-            TcpListener listener = new TcpListener(IPAddress.Any, Port);
-            listener.Start();
-            Console.OutputEncoding = Encoding.UTF8;
-            Console.WriteLine($"Server Bai 1 dang lang nghe tai cong {Port}...");
-
-            while (true)
-            {
-                try
-                {
-                    using TcpClient client = listener.AcceptTcpClient();
-                    using NetworkStream stream = client.GetStream();
-
-                    byte[] buffer = new byte[4096];
-                    int bytesRead = stream.Read(buffer, 0, buffer.Length);
-                    if (bytesRead == 0)
-                    {
-                        Console.WriteLine("Client da dong ket noi.");
-                        continue;
-                    }
-
-                    string request = Encoding.UTF8.GetString(buffer, 0, bytesRead).Trim();
-
-                    string response = HandleRequest(request);
-                    byte[] responseBytes = Encoding.UTF8.GetBytes(response);
-                    stream.Write(responseBytes, 0, responseBytes.Length);
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine("Loi xu ly Client: " + ex.Message);
-                }
-            }
-        }
-
-        private static string HandleRequest(string request)
-        {
-            string[] parts = request.Split('|');
-            if (parts.Length != 3 || parts[0] != "CONVERT_BASE")
-            {
-                return "Yeu cau khong hop le. Dinh dang dung: CONVERT_BASE|n|b";
-            }
-
-            if (!long.TryParse(parts[1], out long n) || n &lt; 0)
-            {
-                return "n phai la so tu nhien.";
-            }
-
-            if (!int.TryParse(parts[2], out int b) || b &lt;= 1 || b &gt; 24)
-            {
-                return "b phai thoa 1 &lt; b &lt;= 24.";
-            }
-
-            return ConvertToBase(n, b);
-        }
-
-        private static string ConvertToBase(long n, int b)
-        {
-            if (n == 0)
-            {
-                return "0";
-            }
-
-            StringBuilder builder = new StringBuilder();
-            long value = n;
-
-            while (value &gt; 0)
-            {
-                int remainder = (int)(value % b);
-                builder.Insert(0, Digits[remainder]);
-                value /= b;
-            }
-
-            return builder.ToString();
-        }
-    }
-}</code></pre>
-
-                <h3>Code C# Client</h3>
-                <pre><code class="language-csharp">using System;
-using System.Net.Sockets;
-using System.Text;
-
-namespace ClientApp
-{
-    internal class Program
-    {
-        private const string Host = "127.0.0.1";
-        private const int Port = 5000;
-
-        static void Main()
-        {
-            Console.OutputEncoding = Encoding.UTF8;
-
-            Console.Write("Nhap so tu nhien n: ");
-            string n = Console.ReadLine() ?? string.Empty;
-
-            Console.Write("Nhap co so b: ");
-            string b = Console.ReadLine() ?? string.Empty;
-
-            string request = $"CONVERT_BASE|{n}|{b}";
-            string response = SendRequest(request);
-
-            Console.WriteLine("Ket qua: " + response);
-        }
-
-        private static string SendRequest(string request)
-        {
-            try
-            {
-                using TcpClient client = new TcpClient(Host, Port);
-                using NetworkStream stream = client.GetStream();
-
-                byte[] requestBytes = Encoding.UTF8.GetBytes(request);
-                stream.Write(requestBytes, 0, requestBytes.Length);
-
-                byte[] buffer = new byte[4096];
-                int bytesRead = stream.Read(buffer, 0, buffer.Length);
-                if (bytesRead == 0)
-                {
-                    return "Server dong ket noi, khong co du lieu tra ve.";
-                }
-
-                return Encoding.UTF8.GetString(buffer, 0, bytesRead);
-            }
-            catch (SocketException ex)
-            {
-                if (ex.SocketErrorCode == SocketError.ConnectionRefused)
-                {
-                    return "Server chua chay.";
-                }
-
-                return "Khong ket noi duoc den Server.";
-            }
-            catch (Exception)
-            {
-                return "Co loi khi gui yeu cau.";
-            }
-        }
-    }
-}</code></pre>
-                <a class="back-top" href="#top">Quay lại đầu trang</a>
+                <article class="panel-section">
+                    <div class="section-title">
+                        <h2>Section 3 – README.md</h2>
+                        <button class="copy-button" type="button" data-copy-source="exam-04-readme">Copy README</button>
+                    </div>
+                    <pre><code id="exam-04-readme-view" class="language-markdown"></code></pre>
+                </article>
             </section>
 
-            <section id="bai-2" class="exercise">
-                <h2>Bài 2</h2>
-                <h3>Đề câu 2</h3>
-                <p>Hãy viết chương trình tính tổng các chữ số của một số nguyên bất kỳ.</p>
-                <p>Ví dụ: số <code>8545604</code> có tổng các chữ số là <code>8 + 5 + 4 + 5 + 6 + 0 + 4 = 32</code>.</p>
+            <section id="exam-05" class="tab-panel" aria-labelledby="tab-05">
+                <article class="panel-section">
+                    <div class="section-title">
+                        <h2>Thông tin đề</h2>
+                    </div>
+                    <dl class="info-grid">
+                        <div class="info-item"><dt>Bài toán</dt><dd>Tạo đơn hàng trực tuyến</dd></div>
+                        <div class="info-item"><dt>Dữ liệu</dt><dd>Mock trực tiếp trong code</dd></div>
+                        <div class="info-item"><dt>Tên project</dt><dd>OnlineOrderApp</dd></div>
+                    </dl>
+                </article>
 
-                <h3>Code C# Server</h3>
-                <pre><code class="language-csharp">using System;
-using System.Net;
-using System.Net.Sockets;
-using System.Text;
+                <article class="panel-section">
+                    <div class="section-title">
+                        <h2>Section 1 – Cau1_ClassDiagram.md</h2>
+                        <button class="copy-button" type="button" data-copy-source="exam-05-diagram-md">Copy Markdown</button>
+                    </div>
+                    <div class="mermaid-box">
+                        <div class="mermaid-preview" data-mermaid-source="exam-05-mermaid"></div>
+                    </div>
+                    <pre><code id="exam-05-diagram-view" class="language-markdown"></code></pre>
+                </article>
 
-namespace ServerApp
-{
-    internal class Program
-    {
-        private const int Port = 5000;
+                <article class="panel-section">
+                    <div class="section-title">
+                        <h2>Section 2 – Source Code C#</h2>
+                    </div>
+                    <div class="file-list" data-file-list="exam-05"></div>
+                </article>
 
-        static void Main()
-        {
-            TcpListener listener = new TcpListener(IPAddress.Any, Port);
-            listener.Start();
-            Console.OutputEncoding = Encoding.UTF8;
-            Console.WriteLine($"Server Bai 2 dang lang nghe tai cong {Port}...");
-
-            while (true)
-            {
-                try
-                {
-                    using TcpClient client = listener.AcceptTcpClient();
-                    using NetworkStream stream = client.GetStream();
-
-                    byte[] buffer = new byte[4096];
-                    int bytesRead = stream.Read(buffer, 0, buffer.Length);
-                    if (bytesRead == 0)
-                    {
-                        Console.WriteLine("Client da dong ket noi.");
-                        continue;
-                    }
-
-                    string request = Encoding.UTF8.GetString(buffer, 0, bytesRead).Trim();
-
-                    string response = HandleRequest(request);
-                    byte[] responseBytes = Encoding.UTF8.GetBytes(response);
-                    stream.Write(responseBytes, 0, responseBytes.Length);
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine("Loi xu ly Client: " + ex.Message);
-                }
-            }
-        }
-
-        private static string HandleRequest(string request)
-        {
-            string[] parts = request.Split('|');
-            if (parts.Length != 2 || parts[0] != "SUM_DIGITS")
-            {
-                return "Yeu cau khong hop le. Dinh dang dung: SUM_DIGITS|n";
-            }
-
-            if (!long.TryParse(parts[1], out long n))
-            {
-                return "n phai la so nguyen hop le.";
-            }
-
-            long value = Math.Abs(n);
-            int sum = 0;
-
-            do
-            {
-                sum += (int)(value % 10);
-                value /= 10;
-            }
-            while (value &gt; 0);
-
-            return $"Tong cac chu so cua {n} la {sum}.";
-        }
-    }
-}</code></pre>
-
-                <h3>Code C# Client</h3>
-                <pre><code class="language-csharp">using System;
-using System.Net.Sockets;
-using System.Text;
-
-namespace ClientApp
-{
-    internal class Program
-    {
-        private const string Host = "127.0.0.1";
-        private const int Port = 5000;
-
-        static void Main()
-        {
-            Console.OutputEncoding = Encoding.UTF8;
-            Console.Write("Nhap so nguyen n: ");
-            string n = Console.ReadLine() ?? string.Empty;
-
-            string request = $"SUM_DIGITS|{n}";
-            string response = SendRequest(request);
-
-            Console.WriteLine(response);
-        }
-
-        private static string SendRequest(string request)
-        {
-            try
-            {
-                using TcpClient client = new TcpClient(Host, Port);
-                using NetworkStream stream = client.GetStream();
-
-                byte[] requestBytes = Encoding.UTF8.GetBytes(request);
-                stream.Write(requestBytes, 0, requestBytes.Length);
-
-                byte[] buffer = new byte[4096];
-                int bytesRead = stream.Read(buffer, 0, buffer.Length);
-                if (bytesRead == 0)
-                {
-                    return "Server dong ket noi, khong co du lieu tra ve.";
-                }
-
-                return Encoding.UTF8.GetString(buffer, 0, bytesRead);
-            }
-            catch (SocketException ex)
-            {
-                if (ex.SocketErrorCode == SocketError.ConnectionRefused)
-                {
-                    return "Server chua chay.";
-                }
-
-                return "Khong ket noi duoc den Server.";
-            }
-            catch (Exception)
-            {
-                return "Co loi khi gui yeu cau.";
-            }
-        }
-    }
-}</code></pre>
-                <a class="back-top" href="#top">Quay lại đầu trang</a>
+                <article class="panel-section">
+                    <div class="section-title">
+                        <h2>Section 3 – README.md</h2>
+                        <button class="copy-button" type="button" data-copy-source="exam-05-readme">Copy README</button>
+                    </div>
+                    <pre><code id="exam-05-readme-view" class="language-markdown"></code></pre>
+                </article>
             </section>
 
-            <section id="bai-3" class="exercise">
-                <h2>Bài 3</h2>
-                <h3>Đề câu 3</h3>
-                <p>Viết chương trình phân tích một số nguyên thành các thừa số nguyên tố.</p>
-                <p>Ví dụ: số <code>28</code> được phân tích thành <code>2 x 2 x 7</code>.</p>
-
-                <h3>Code C# Server</h3>
-                <pre><code class="language-csharp">using System;
-using System.Collections.Generic;
-using System.Net;
-using System.Net.Sockets;
-using System.Text;
-
-namespace ServerApp
-{
-    internal class Program
-    {
-        private const int Port = 5000;
-
-        static void Main()
-        {
-            TcpListener listener = new TcpListener(IPAddress.Any, Port);
-            listener.Start();
-            Console.OutputEncoding = Encoding.UTF8;
-            Console.WriteLine($"Server Bai 3 dang lang nghe tai cong {Port}...");
-
-            while (true)
-            {
-                try
-                {
-                    using TcpClient client = listener.AcceptTcpClient();
-                    using NetworkStream stream = client.GetStream();
-
-                    byte[] buffer = new byte[4096];
-                    int bytesRead = stream.Read(buffer, 0, buffer.Length);
-                    if (bytesRead == 0)
-                    {
-                        Console.WriteLine("Client da dong ket noi.");
-                        continue;
-                    }
-
-                    string request = Encoding.UTF8.GetString(buffer, 0, bytesRead).Trim();
-
-                    string response = HandleRequest(request);
-                    byte[] responseBytes = Encoding.UTF8.GetBytes(response);
-                    stream.Write(responseBytes, 0, responseBytes.Length);
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine("Loi xu ly Client: " + ex.Message);
-                }
-            }
-        }
-
-        private static string HandleRequest(string request)
-        {
-            string[] parts = request.Split('|');
-            if (parts.Length != 2 || parts[0] != "PRIME_FACTORS")
-            {
-                return "Yeu cau khong hop le. Dinh dang dung: PRIME_FACTORS|n";
-            }
-
-            if (!long.TryParse(parts[1], out long n) || n &lt; 2)
-            {
-                return "n phai la so nguyen lon hon hoac bang 2.";
-            }
-
-            return $"{n} = {Factorize(n)}";
-        }
-
-        private static string Factorize(long n)
-        {
-            List&lt;long&gt; factors = new List&lt;long&gt;();
-            long value = n;
-
-            for (long divisor = 2; divisor * divisor &lt;= value; divisor++)
-            {
-                while (value % divisor == 0)
-                {
-                    factors.Add(divisor);
-                    value /= divisor;
-                }
-            }
-
-            if (value &gt; 1)
-            {
-                factors.Add(value);
-            }
-
-            return string.Join(" x ", factors);
-        }
-    }
-}</code></pre>
-
-                <h3>Code C# Client</h3>
-                <pre><code class="language-csharp">using System;
-using System.Net.Sockets;
-using System.Text;
-
-namespace ClientApp
-{
-    internal class Program
-    {
-        private const string Host = "127.0.0.1";
-        private const int Port = 5000;
-
-        static void Main()
-        {
-            Console.OutputEncoding = Encoding.UTF8;
-            Console.Write("Nhap so nguyen n (n &gt;= 2): ");
-            string n = Console.ReadLine() ?? string.Empty;
-
-            string request = $"PRIME_FACTORS|{n}";
-            string response = SendRequest(request);
-
-            Console.WriteLine(response);
-        }
-
-        private static string SendRequest(string request)
-        {
-            try
-            {
-                using TcpClient client = new TcpClient(Host, Port);
-                using NetworkStream stream = client.GetStream();
-
-                byte[] requestBytes = Encoding.UTF8.GetBytes(request);
-                stream.Write(requestBytes, 0, requestBytes.Length);
-
-                byte[] buffer = new byte[4096];
-                int bytesRead = stream.Read(buffer, 0, buffer.Length);
-                if (bytesRead == 0)
-                {
-                    return "Server dong ket noi, khong co du lieu tra ve.";
-                }
-
-                return Encoding.UTF8.GetString(buffer, 0, bytesRead);
-            }
-            catch (SocketException ex)
-            {
-                if (ex.SocketErrorCode == SocketError.ConnectionRefused)
-                {
-                    return "Server chua chay.";
-                }
-
-                return "Khong ket noi duoc den Server.";
-            }
-            catch (Exception)
-            {
-                return "Co loi khi gui yeu cau.";
-            }
-        }
-    }
-}</code></pre>
-                <a class="back-top" href="#top">Quay lại đầu trang</a>
-            </section>
-
-            <section id="bai-4" class="exercise">
-                <h2>Bài 4</h2>
-                <h3>Đề câu 4</h3>
-                <p>Viết chương trình liệt kê tất cả các số nguyên tố nhỏ hơn <code>n</code> cho trước.</p>
-
-                <h3>Code C# Server</h3>
-                <pre><code class="language-csharp">using System;
-using System.Collections.Generic;
-using System.Net;
-using System.Net.Sockets;
-using System.Text;
-
-namespace ServerApp
-{
-    internal class Program
-    {
-        private const int Port = 5000;
-
-        static void Main()
-        {
-            TcpListener listener = new TcpListener(IPAddress.Any, Port);
-            listener.Start();
-            Console.OutputEncoding = Encoding.UTF8;
-            Console.WriteLine($"Server Bai 4 dang lang nghe tai cong {Port}...");
-
-            while (true)
-            {
-                try
-                {
-                    using TcpClient client = listener.AcceptTcpClient();
-                    using NetworkStream stream = client.GetStream();
-
-                    byte[] buffer = new byte[4096];
-                    int bytesRead = stream.Read(buffer, 0, buffer.Length);
-                    if (bytesRead == 0)
-                    {
-                        Console.WriteLine("Client da dong ket noi.");
-                        continue;
-                    }
-
-                    string request = Encoding.UTF8.GetString(buffer, 0, bytesRead).Trim();
-
-                    string response = HandleRequest(request);
-                    byte[] responseBytes = Encoding.UTF8.GetBytes(response);
-                    stream.Write(responseBytes, 0, responseBytes.Length);
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine("Loi xu ly Client: " + ex.Message);
-                }
-            }
-        }
-
-        private static string HandleRequest(string request)
-        {
-            string[] parts = request.Split('|');
-            if (parts.Length != 2 || parts[0] != "LIST_PRIMES")
-            {
-                return "Yeu cau khong hop le. Dinh dang dung: LIST_PRIMES|n";
-            }
-
-            if (!int.TryParse(parts[1], out int n) || n &lt;= 2)
-            {
-                return "n phai lon hon 2.";
-            }
-
-            List&lt;int&gt; primes = new List&lt;int&gt;();
-            for (int i = 2; i &lt; n; i++)
-            {
-                if (IsPrime(i))
-                {
-                    primes.Add(i);
-                }
-            }
-
-            return primes.Count == 0
-                ? "Khong co so nguyen to nao."
-                : string.Join(", ", primes);
-        }
-
-        private static bool IsPrime(int number)
-        {
-            if (number &lt; 2)
-            {
-                return false;
-            }
-
-            for (int i = 2; i * i &lt;= number; i++)
-            {
-                if (number % i == 0)
-                {
-                    return false;
-                }
-            }
-
-            return true;
-        }
-    }
-}</code></pre>
-
-                <h3>Code C# Client</h3>
-                <pre><code class="language-csharp">using System;
-using System.Net.Sockets;
-using System.Text;
-
-namespace ClientApp
-{
-    internal class Program
-    {
-        private const string Host = "127.0.0.1";
-        private const int Port = 5000;
-
-        static void Main()
-        {
-            Console.OutputEncoding = Encoding.UTF8;
-            Console.Write("Nhap n: ");
-            string n = Console.ReadLine() ?? string.Empty;
-
-            string request = $"LIST_PRIMES|{n}";
-            string response = SendRequest(request);
-
-            Console.WriteLine("Cac so nguyen to nho hon n:");
-            Console.WriteLine(response);
-        }
-
-        private static string SendRequest(string request)
-        {
-            try
-            {
-                using TcpClient client = new TcpClient(Host, Port);
-                using NetworkStream stream = client.GetStream();
-
-                byte[] requestBytes = Encoding.UTF8.GetBytes(request);
-                stream.Write(requestBytes, 0, requestBytes.Length);
-
-                byte[] buffer = new byte[8192];
-                int bytesRead = stream.Read(buffer, 0, buffer.Length);
-                if (bytesRead == 0)
-                {
-                    return "Server dong ket noi, khong co du lieu tra ve.";
-                }
-
-                return Encoding.UTF8.GetString(buffer, 0, bytesRead);
-            }
-            catch (SocketException ex)
-            {
-                if (ex.SocketErrorCode == SocketError.ConnectionRefused)
-                {
-                    return "Server chua chay.";
-                }
-
-                return "Khong ket noi duoc den Server.";
-            }
-            catch (Exception)
-            {
-                return "Co loi khi gui yeu cau.";
-            }
-        }
-    }
-}</code></pre>
-                <a class="back-top" href="#top">Quay lại đầu trang</a>
-            </section>
-
-            <section id="bai-5" class="exercise">
-                <h2>Bài 5</h2>
-                <h3>Đề câu 5</h3>
-                <p>Một số được gọi là số thuận nghịch nếu ta đọc từ trái sang phải hay từ phải sang trái thì vẫn nhận được một số giống nhau. Hãy liệt kê tất cả các số thuận nghịch có sáu chữ số.</p>
-                <p>Ví dụ: <code>336633</code>.</p>
-
-                <h3>Code C# Server</h3>
-                <pre><code class="language-csharp">using System;
-using System.Collections.Generic;
-using System.Net;
-using System.Net.Sockets;
-using System.Text;
-
-namespace ServerApp
-{
-    internal class Program
-    {
-        private const int Port = 5000;
-
-        static void Main()
-        {
-            TcpListener listener = new TcpListener(IPAddress.Any, Port);
-            listener.Start();
-            Console.OutputEncoding = Encoding.UTF8;
-            Console.WriteLine($"Server Bai 5 dang lang nghe tai cong {Port}...");
-
-            while (true)
-            {
-                try
-                {
-                    using TcpClient client = listener.AcceptTcpClient();
-                    using NetworkStream stream = client.GetStream();
-
-                    byte[] buffer = new byte[1024];
-                    int bytesRead = stream.Read(buffer, 0, buffer.Length);
-                    if (bytesRead == 0)
-                    {
-                        Console.WriteLine("Client da dong ket noi.");
-                        continue;
-                    }
-
-                    string request = Encoding.UTF8.GetString(buffer, 0, bytesRead).Trim();
-
-                    string response = request == "PALINDROME_6_DIGITS"
-                        ? BuildPalindromes()
-                        : "Yeu cau khong hop le. Dinh dang dung: PALINDROME_6_DIGITS";
-
-                    byte[] responseBytes = Encoding.UTF8.GetBytes(response);
-                    stream.Write(responseBytes, 0, responseBytes.Length);
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine("Loi xu ly Client: " + ex.Message);
-                }
-            }
-        }
-
-        private static string BuildPalindromes()
-        {
-            List&lt;string&gt; numbers = new List&lt;string&gt;();
-
-            for (int i = 100000; i &lt;= 999999; i++)
-            {
-                if (IsPalindrome(i))
-                {
-                    numbers.Add(i.ToString());
-                }
-            }
-
-            return string.Join(", ", numbers);
-        }
-
-        private static bool IsPalindrome(int number)
-        {
-            string text = number.ToString();
-            int left = 0;
-            int right = text.Length - 1;
-
-            while (left &lt; right)
-            {
-                if (text[left] != text[right])
-                {
-                    return false;
-                }
-
-                left++;
-                right--;
-            }
-
-            return true;
-        }
-    }
-}</code></pre>
-
-                <h3>Code C# Client</h3>
-                <pre><code class="language-csharp">using System;
-using System.Net.Sockets;
-using System.Text;
-
-namespace ClientApp
-{
-    internal class Program
-    {
-        private const string Host = "127.0.0.1";
-        private const int Port = 5000;
-
-        static void Main()
-        {
-            Console.OutputEncoding = Encoding.UTF8;
-            string response = SendRequest("PALINDROME_6_DIGITS");
-
-            Console.WriteLine("Cac so thuan nghich co sau chu so:");
-            Console.WriteLine(response);
-        }
-
-        private static string SendRequest(string request)
-        {
-            try
-            {
-                using TcpClient client = new TcpClient(Host, Port);
-                using NetworkStream stream = client.GetStream();
-
-                byte[] requestBytes = Encoding.UTF8.GetBytes(request);
-                stream.Write(requestBytes, 0, requestBytes.Length);
-
-                byte[] buffer = new byte[32768];
-                int bytesRead = stream.Read(buffer, 0, buffer.Length);
-                if (bytesRead == 0)
-                {
-                    return "Server dong ket noi, khong co du lieu tra ve.";
-                }
-
-                return Encoding.UTF8.GetString(buffer, 0, bytesRead);
-            }
-            catch (SocketException ex)
-            {
-                if (ex.SocketErrorCode == SocketError.ConnectionRefused)
-                {
-                    return "Server chua chay.";
-                }
-
-                return "Khong ket noi duoc den Server.";
-            }
-            catch (Exception)
-            {
-                return "Co loi khi gui yeu cau.";
-            }
-        }
-    }
-}</code></pre>
-                <a class="back-top" href="#top">Quay lại đầu trang</a>
-            </section>
-
-            <section id="bai-6" class="exercise">
-                <h2>Bài 6</h2>
-                <h3>Đề câu 6</h3>
-                <p>Nhập số liệu cho dãy số thực <code>a0, a1, ..., an-1</code>. Hãy liệt kê các phần tử xuất hiện trong dãy đúng một lần.</p>
-
-                <h3>Code C# Server</h3>
-                <pre><code class="language-csharp">using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Net;
-using System.Net.Sockets;
-using System.Text;
-
-namespace ServerApp
-{
-    internal class Program
-    {
-        private const int Port = 5000;
-
-        static void Main()
-        {
-            TcpListener listener = new TcpListener(IPAddress.Any, Port);
-            listener.Start();
-            Console.OutputEncoding = Encoding.UTF8;
-            Console.WriteLine($"Server Bai 6 dang lang nghe tai cong {Port}...");
-
-            while (true)
-            {
-                try
-                {
-                    using TcpClient client = listener.AcceptTcpClient();
-                    using NetworkStream stream = client.GetStream();
-
-                    byte[] buffer = new byte[4096];
-                    int bytesRead = stream.Read(buffer, 0, buffer.Length);
-                    if (bytesRead == 0)
-                    {
-                        Console.WriteLine("Client da dong ket noi.");
-                        continue;
-                    }
-
-                    string request = Encoding.UTF8.GetString(buffer, 0, bytesRead).Trim();
-
-                    string response = HandleRequest(request);
-                    byte[] responseBytes = Encoding.UTF8.GetBytes(response);
-                    stream.Write(responseBytes, 0, responseBytes.Length);
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine("Loi xu ly Client: " + ex.Message);
-                }
-            }
-        }
-
-        private static string HandleRequest(string request)
-        {
-            string[] parts = request.Split('|');
-            if (parts.Length != 2 || parts[0] != "APPEAR_ONCE")
-            {
-                return "Yeu cau khong hop le. Dinh dang dung: APPEAR_ONCE|1.5,2.0,1.5,3.2";
-            }
-
-            if (!TryParseNumbers(parts[1], out List&lt;double&gt; numbers))
-            {
-                return "Danh sach so thuc khong hop le.";
-            }
-
-            Dictionary&lt;double, int&gt; counts = new Dictionary&lt;double, int&gt;();
-            List&lt;double&gt; order = new List&lt;double&gt;();
-
-            foreach (double number in numbers)
-            {
-                if (!counts.ContainsKey(number))
-                {
-                    counts[number] = 0;
-                    order.Add(number);
-                }
-
-                counts[number]++;
-            }
-
-            List&lt;string&gt; result = new List&lt;string&gt;();
-            foreach (double number in order)
-            {
-                if (counts[number] == 1)
-                {
-                    result.Add(number.ToString(CultureInfo.InvariantCulture));
-                }
-            }
-
-            return result.Count == 0 ? "Khong co phan tu nao xuat hien dung mot lan." : string.Join(", ", result);
-        }
-
-        private static bool TryParseNumbers(string input, out List&lt;double&gt; numbers)
-        {
-            numbers = new List&lt;double&gt;();
-            string[] items = input.Split(',', StringSplitOptions.RemoveEmptyEntries);
-
-            foreach (string item in items)
-            {
-                if (!double.TryParse(item.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double value))
-                {
-                    return false;
-                }
-
-                numbers.Add(value);
-            }
-
-            return numbers.Count &gt; 0;
-        }
-    }
-}</code></pre>
-
-                <h3>Code C# Client</h3>
-                <pre><code class="language-csharp">using System;
-using System.Net.Sockets;
-using System.Text;
-
-namespace ClientApp
-{
-    internal class Program
-    {
-        private const string Host = "127.0.0.1";
-        private const int Port = 5000;
-
-        static void Main()
-        {
-            Console.OutputEncoding = Encoding.UTF8;
-            Console.Write("Nhap day so thuc, cach nhau bang dau phay: ");
-            string input = Console.ReadLine() ?? string.Empty;
-
-            string request = $"APPEAR_ONCE|{input}";
-            string response = SendRequest(request);
-
-            Console.WriteLine("Cac phan tu xuat hien dung mot lan:");
-            Console.WriteLine(response);
-        }
-
-        private static string SendRequest(string request)
-        {
-            try
-            {
-                using TcpClient client = new TcpClient(Host, Port);
-                using NetworkStream stream = client.GetStream();
-
-                byte[] requestBytes = Encoding.UTF8.GetBytes(request);
-                stream.Write(requestBytes, 0, requestBytes.Length);
-
-                byte[] buffer = new byte[4096];
-                int bytesRead = stream.Read(buffer, 0, buffer.Length);
-                if (bytesRead == 0)
-                {
-                    return "Server dong ket noi, khong co du lieu tra ve.";
-                }
-
-                return Encoding.UTF8.GetString(buffer, 0, bytesRead);
-            }
-            catch (SocketException ex)
-            {
-                if (ex.SocketErrorCode == SocketError.ConnectionRefused)
-                {
-                    return "Server chua chay.";
-                }
-
-                return "Khong ket noi duoc den Server.";
-            }
-            catch (Exception)
-            {
-                return "Co loi khi gui yeu cau.";
-            }
-        }
-    }
-}</code></pre>
-                <a class="back-top" href="#top">Quay lại đầu trang</a>
-            </section>
-
-            <section id="bai-7" class="exercise">
-                <h2>Bài 7</h2>
-                <h3>Đề câu 7</h3>
-                <p>Nhập số liệu cho dãy số thực <code>a0, a1, ..., an-1</code>. Hãy liệt kê các phần tử xuất hiện trong dãy đúng 2 lần.</p>
-
-                <h3>Code C# Server</h3>
-                <pre><code class="language-csharp">using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Net;
-using System.Net.Sockets;
-using System.Text;
-
-namespace ServerApp
-{
-    internal class Program
-    {
-        private const int Port = 5000;
-
-        static void Main()
-        {
-            TcpListener listener = new TcpListener(IPAddress.Any, Port);
-            listener.Start();
-            Console.OutputEncoding = Encoding.UTF8;
-            Console.WriteLine($"Server Bai 7 dang lang nghe tai cong {Port}...");
-
-            while (true)
-            {
-                try
-                {
-                    using TcpClient client = listener.AcceptTcpClient();
-                    using NetworkStream stream = client.GetStream();
-
-                    byte[] buffer = new byte[4096];
-                    int bytesRead = stream.Read(buffer, 0, buffer.Length);
-                    if (bytesRead == 0)
-                    {
-                        Console.WriteLine("Client da dong ket noi.");
-                        continue;
-                    }
-
-                    string request = Encoding.UTF8.GetString(buffer, 0, bytesRead).Trim();
-
-                    string response = HandleRequest(request);
-                    byte[] responseBytes = Encoding.UTF8.GetBytes(response);
-                    stream.Write(responseBytes, 0, responseBytes.Length);
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine("Loi xu ly Client: " + ex.Message);
-                }
-            }
-        }
-
-        private static string HandleRequest(string request)
-        {
-            string[] parts = request.Split('|');
-            if (parts.Length != 2 || parts[0] != "APPEAR_TWICE")
-            {
-                return "Yeu cau khong hop le. Dinh dang dung: APPEAR_TWICE|1.5,2.0,1.5,3.2,2.0";
-            }
-
-            if (!TryParseNumbers(parts[1], out List&lt;double&gt; numbers))
-            {
-                return "Danh sach so thuc khong hop le.";
-            }
-
-            Dictionary&lt;double, int&gt; counts = new Dictionary&lt;double, int&gt;();
-            List&lt;double&gt; order = new List&lt;double&gt;();
-
-            foreach (double number in numbers)
-            {
-                if (!counts.ContainsKey(number))
-                {
-                    counts[number] = 0;
-                    order.Add(number);
-                }
-
-                counts[number]++;
-            }
-
-            List&lt;string&gt; result = new List&lt;string&gt;();
-            foreach (double number in order)
-            {
-                if (counts[number] == 2)
-                {
-                    result.Add(number.ToString(CultureInfo.InvariantCulture));
-                }
-            }
-
-            return result.Count == 0 ? "Khong co phan tu nao xuat hien dung hai lan." : string.Join(", ", result);
-        }
-
-        private static bool TryParseNumbers(string input, out List&lt;double&gt; numbers)
-        {
-            numbers = new List&lt;double&gt;();
-            string[] items = input.Split(',', StringSplitOptions.RemoveEmptyEntries);
-
-            foreach (string item in items)
-            {
-                if (!double.TryParse(item.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double value))
-                {
-                    return false;
-                }
-
-                numbers.Add(value);
-            }
-
-            return numbers.Count &gt; 0;
-        }
-    }
-}</code></pre>
-
-                <h3>Code C# Client</h3>
-                <pre><code class="language-csharp">using System;
-using System.Net.Sockets;
-using System.Text;
-
-namespace ClientApp
-{
-    internal class Program
-    {
-        private const string Host = "127.0.0.1";
-        private const int Port = 5000;
-
-        static void Main()
-        {
-            Console.OutputEncoding = Encoding.UTF8;
-            Console.Write("Nhap day so thuc, cach nhau bang dau phay: ");
-            string input = Console.ReadLine() ?? string.Empty;
-
-            string request = $"APPEAR_TWICE|{input}";
-            string response = SendRequest(request);
-
-            Console.WriteLine("Cac phan tu xuat hien dung hai lan:");
-            Console.WriteLine(response);
-        }
-
-        private static string SendRequest(string request)
-        {
-            try
-            {
-                using TcpClient client = new TcpClient(Host, Port);
-                using NetworkStream stream = client.GetStream();
-
-                byte[] requestBytes = Encoding.UTF8.GetBytes(request);
-                stream.Write(requestBytes, 0, requestBytes.Length);
-
-                byte[] buffer = new byte[4096];
-                int bytesRead = stream.Read(buffer, 0, buffer.Length);
-                if (bytesRead == 0)
-                {
-                    return "Server dong ket noi, khong co du lieu tra ve.";
-                }
-
-                return Encoding.UTF8.GetString(buffer, 0, bytesRead);
-            }
-            catch (SocketException ex)
-            {
-                if (ex.SocketErrorCode == SocketError.ConnectionRefused)
-                {
-                    return "Server chua chay.";
-                }
-
-                return "Khong ket noi duoc den Server.";
-            }
-            catch (Exception)
-            {
-                return "Co loi khi gui yeu cau.";
-            }
-        }
-    }
-}</code></pre>
-                <a class="back-top" href="#top">Quay lại đầu trang</a>
-            </section>
-
-            <section id="bai-8" class="exercise">
-                <h2>Bài 8</h2>
-                <h3>Đề câu 8</h3>
-                <p>Nhập số liệu cho dãy số thực <code>a0, a1, ..., an-1</code>. In ra màn hình số lần xuất hiện của các phần tử.</p>
-
-                <h3>Code C# Server</h3>
-                <pre><code class="language-csharp">using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Net;
-using System.Net.Sockets;
-using System.Text;
-
-namespace ServerApp
-{
-    internal class Program
-    {
-        private const int Port = 5000;
-
-        static void Main()
-        {
-            TcpListener listener = new TcpListener(IPAddress.Any, Port);
-            listener.Start();
-            Console.OutputEncoding = Encoding.UTF8;
-            Console.WriteLine($"Server Bai 8 dang lang nghe tai cong {Port}...");
-
-            while (true)
-            {
-                try
-                {
-                    using TcpClient client = listener.AcceptTcpClient();
-                    using NetworkStream stream = client.GetStream();
-
-                    byte[] buffer = new byte[4096];
-                    int bytesRead = stream.Read(buffer, 0, buffer.Length);
-                    if (bytesRead == 0)
-                    {
-                        Console.WriteLine("Client da dong ket noi.");
-                        continue;
-                    }
-
-                    string request = Encoding.UTF8.GetString(buffer, 0, bytesRead).Trim();
-
-                    string response = HandleRequest(request);
-                    byte[] responseBytes = Encoding.UTF8.GetBytes(response);
-                    stream.Write(responseBytes, 0, responseBytes.Length);
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine("Loi xu ly Client: " + ex.Message);
-                }
-            }
-        }
-
-        private static string HandleRequest(string request)
-        {
-            string[] parts = request.Split('|');
-            if (parts.Length != 2 || parts[0] != "COUNT_OCCURRENCES")
-            {
-                return "Yeu cau khong hop le. Dinh dang dung: COUNT_OCCURRENCES|1.5,2.0,1.5,3.2,2.0";
-            }
-
-            if (!TryParseNumbers(parts[1], out List&lt;double&gt; numbers))
-            {
-                return "Danh sach so thuc khong hop le.";
-            }
-
-            Dictionary&lt;double, int&gt; counts = new Dictionary&lt;double, int&gt;();
-            List&lt;double&gt; order = new List&lt;double&gt;();
-
-            foreach (double number in numbers)
-            {
-                if (!counts.ContainsKey(number))
-                {
-                    counts[number] = 0;
-                    order.Add(number);
-                }
-
-                counts[number]++;
-            }
-
-            StringBuilder builder = new StringBuilder();
-            foreach (double number in order)
-            {
-                builder.AppendLine($"{number.ToString(CultureInfo.InvariantCulture)} xuat hien {counts[number]} lan");
-            }
-
-            return builder.ToString().TrimEnd();
-        }
-
-        private static bool TryParseNumbers(string input, out List&lt;double&gt; numbers)
-        {
-            numbers = new List&lt;double&gt;();
-            string[] items = input.Split(',', StringSplitOptions.RemoveEmptyEntries);
-
-            foreach (string item in items)
-            {
-                if (!double.TryParse(item.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double value))
-                {
-                    return false;
-                }
-
-                numbers.Add(value);
-            }
-
-            return numbers.Count &gt; 0;
-        }
-    }
-}</code></pre>
-
-                <h3>Code C# Client</h3>
-                <pre><code class="language-csharp">using System;
-using System.Net.Sockets;
-using System.Text;
-
-namespace ClientApp
-{
-    internal class Program
-    {
-        private const string Host = "127.0.0.1";
-        private const int Port = 5000;
-
-        static void Main()
-        {
-            Console.OutputEncoding = Encoding.UTF8;
-            Console.Write("Nhap day so thuc, cach nhau bang dau phay: ");
-            string input = Console.ReadLine() ?? string.Empty;
-
-            string request = $"COUNT_OCCURRENCES|{input}";
-            string response = SendRequest(request);
-
-            Console.WriteLine("So lan xuat hien cua cac phan tu:");
-            Console.WriteLine(response);
-        }
-
-        private static string SendRequest(string request)
-        {
-            try
-            {
-                using TcpClient client = new TcpClient(Host, Port);
-                using NetworkStream stream = client.GetStream();
-
-                byte[] requestBytes = Encoding.UTF8.GetBytes(request);
-                stream.Write(requestBytes, 0, requestBytes.Length);
-
-                byte[] buffer = new byte[4096];
-                int bytesRead = stream.Read(buffer, 0, buffer.Length);
-                if (bytesRead == 0)
-                {
-                    return "Server dong ket noi, khong co du lieu tra ve.";
-                }
-
-                return Encoding.UTF8.GetString(buffer, 0, bytesRead);
-            }
-            catch (SocketException ex)
-            {
-                if (ex.SocketErrorCode == SocketError.ConnectionRefused)
-                {
-                    return "Server chua chay.";
-                }
-
-                return "Khong ket noi duoc den Server.";
-            }
-            catch (Exception)
-            {
-                return "Co loi khi gui yeu cau.";
-            }
-        }
-    }
-}</code></pre>
-                <a class="back-top" href="#top">Quay lại đầu trang</a>
-            </section>
-
-            <section id="bai-9" class="exercise">
-                <h2>Bài 9</h2>
-                <h3>Đề câu 9</h3>
-                <p>Nhập một xâu ký tự. Đếm số từ của xâu ký tự đó.</p>
-                <p>Ví dụ: <code>" Trường học "</code> cho kết quả <code>2 từ</code>.</p>
-
-                <h3>Code C# Server</h3>
-                <pre><code class="language-csharp">using System;
-using System.Net;
-using System.Net.Sockets;
-using System.Text;
-
-namespace ServerApp
-{
-    internal class Program
-    {
-        private const int Port = 5000;
-
-        static void Main()
-        {
-            TcpListener listener = new TcpListener(IPAddress.Any, Port);
-            listener.Start();
-            Console.OutputEncoding = Encoding.UTF8;
-            Console.WriteLine($"Server Bai 9 dang lang nghe tai cong {Port}...");
-
-            while (true)
-            {
-                try
-                {
-                    using TcpClient client = listener.AcceptTcpClient();
-                    using NetworkStream stream = client.GetStream();
-
-                    byte[] buffer = new byte[4096];
-                    int bytesRead = stream.Read(buffer, 0, buffer.Length);
-                    if (bytesRead == 0)
-                    {
-                        Console.WriteLine("Client da dong ket noi.");
-                        continue;
-                    }
-
-                    string request = Encoding.UTF8.GetString(buffer, 0, bytesRead).Trim();
-
-                    string response = HandleRequest(request);
-                    byte[] responseBytes = Encoding.UTF8.GetBytes(response);
-                    stream.Write(responseBytes, 0, responseBytes.Length);
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine("Loi xu ly Client: " + ex.Message);
-                }
-            }
-        }
-
-        private static string HandleRequest(string request)
-        {
-            if (!request.StartsWith("COUNT_WORDS|", StringComparison.Ordinal))
-            {
-                return "Yeu cau khong hop le. Dinh dang dung: COUNT_WORDS|noi dung chuoi";
-            }
-
-            string text = request.Substring("COUNT_WORDS|".Length);
-            string[] words = text.Split(new[] { ' ', '\t', '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
-            return $"So tu trong chuoi la {words.Length}.";
-        }
-    }
-}</code></pre>
-
-                <h3>Code C# Client</h3>
-                <pre><code class="language-csharp">using System;
-using System.Net.Sockets;
-using System.Text;
-
-namespace ClientApp
-{
-    internal class Program
-    {
-        private const string Host = "127.0.0.1";
-        private const int Port = 5000;
-
-        static void Main()
-        {
-            Console.OutputEncoding = Encoding.UTF8;
-            Console.Write("Nhap chuoi can dem tu: ");
-            string text = Console.ReadLine() ?? string.Empty;
-
-            string request = $"COUNT_WORDS|{text}";
-            string response = SendRequest(request);
-
-            Console.WriteLine(response);
-        }
-
-        private static string SendRequest(string request)
-        {
-            try
-            {
-                using TcpClient client = new TcpClient(Host, Port);
-                using NetworkStream stream = client.GetStream();
-
-                byte[] requestBytes = Encoding.UTF8.GetBytes(request);
-                stream.Write(requestBytes, 0, requestBytes.Length);
-
-                byte[] buffer = new byte[4096];
-                int bytesRead = stream.Read(buffer, 0, buffer.Length);
-                if (bytesRead == 0)
-                {
-                    return "Server dong ket noi, khong co du lieu tra ve.";
-                }
-
-                return Encoding.UTF8.GetString(buffer, 0, bytesRead);
-            }
-            catch (SocketException ex)
-            {
-                if (ex.SocketErrorCode == SocketError.ConnectionRefused)
-                {
-                    return "Server chua chay.";
-                }
-
-                return "Khong ket noi duoc den Server.";
-            }
-            catch (Exception)
-            {
-                return "Co loi khi gui yeu cau.";
-            }
-        }
-    }
-}</code></pre>
-                <a class="back-top" href="#top">Quay lại đầu trang</a>
-            </section>
-
-            <section id="bai-10" class="exercise">
-                <h2>Bài 10</h2>
-                <h3>Đề câu 10</h3>
-                <p>Viết chương trình liệt kê tất cả các số nguyên tố có 5 chữ số sao cho tổng của các chữ số trong mỗi số nguyên tố đều bằng <code>S</code> cho trước.</p>
-
-                <h3>Code C# Server</h3>
-                <pre><code class="language-csharp">using System;
-using System.Collections.Generic;
-using System.Net;
-using System.Net.Sockets;
-using System.Text;
-
-namespace ServerApp
-{
-    internal class Program
-    {
-        private const int Port = 5000;
-
-        static void Main()
-        {
-            TcpListener listener = new TcpListener(IPAddress.Any, Port);
-            listener.Start();
-            Console.OutputEncoding = Encoding.UTF8;
-            Console.WriteLine($"Server Bai 10 dang lang nghe tai cong {Port}...");
-
-            while (true)
-            {
-                try
-                {
-                    using TcpClient client = listener.AcceptTcpClient();
-                    using NetworkStream stream = client.GetStream();
-
-                    byte[] buffer = new byte[4096];
-                    int bytesRead = stream.Read(buffer, 0, buffer.Length);
-                    if (bytesRead == 0)
-                    {
-                        Console.WriteLine("Client da dong ket noi.");
-                        continue;
-                    }
-
-                    string request = Encoding.UTF8.GetString(buffer, 0, bytesRead).Trim();
-
-                    string response = HandleRequest(request);
-                    byte[] responseBytes = Encoding.UTF8.GetBytes(response);
-                    stream.Write(responseBytes, 0, responseBytes.Length);
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine("Loi xu ly Client: " + ex.Message);
-                }
-            }
-        }
-
-        private static string HandleRequest(string request)
-        {
-            string[] parts = request.Split('|');
-            if (parts.Length != 2 || parts[0] != "FIVE_DIGIT_PRIME_SUM")
-            {
-                return "Yeu cau khong hop le. Dinh dang dung: FIVE_DIGIT_PRIME_SUM|S";
-            }
-
-            if (!int.TryParse(parts[1], out int s) || s &lt; 1)
-            {
-                return "S phai la so nguyen duong.";
-            }
-
-            List&lt;int&gt; result = new List&lt;int&gt;();
-            for (int i = 10000; i &lt;= 99999; i++)
-            {
-                if (IsPrime(i) &amp;&amp; DigitSum(i) == s)
-                {
-                    result.Add(i);
-                }
-            }
-
-            return result.Count == 0
-                ? "Khong co so nguyen to 5 chu so nao thoa man."
-                : string.Join(", ", result);
-        }
-
-        private static int DigitSum(int number)
-        {
-            int sum = 0;
-
-            while (number &gt; 0)
-            {
-                sum += number % 10;
-                number /= 10;
-            }
-
-            return sum;
-        }
-
-        private static bool IsPrime(int number)
-        {
-            if (number &lt; 2)
-            {
-                return false;
-            }
-
-            for (int i = 2; i * i &lt;= number; i++)
-            {
-                if (number % i == 0)
-                {
-                    return false;
-                }
-            }
-
-            return true;
-        }
-    }
-}</code></pre>
-
-                <h3>Code C# Client</h3>
-                <pre><code class="language-csharp">using System;
-using System.Net.Sockets;
-using System.Text;
-
-namespace ClientApp
-{
-    internal class Program
-    {
-        private const string Host = "127.0.0.1";
-        private const int Port = 5000;
-
-        static void Main()
-        {
-            Console.OutputEncoding = Encoding.UTF8;
-            Console.Write("Nhap tong chu so S: ");
-            string s = Console.ReadLine() ?? string.Empty;
-
-            string request = $"FIVE_DIGIT_PRIME_SUM|{s}";
-            string response = SendRequest(request);
-
-            Console.WriteLine("Cac so nguyen to co 5 chu so thoa man:");
-            Console.WriteLine(response);
-        }
-
-        private static string SendRequest(string request)
-        {
-            try
-            {
-                using TcpClient client = new TcpClient(Host, Port);
-                using NetworkStream stream = client.GetStream();
-
-                byte[] requestBytes = Encoding.UTF8.GetBytes(request);
-                stream.Write(requestBytes, 0, requestBytes.Length);
-
-                byte[] buffer = new byte[65536];
-                int bytesRead = stream.Read(buffer, 0, buffer.Length);
-                if (bytesRead == 0)
-                {
-                    return "Server dong ket noi, khong co du lieu tra ve.";
-                }
-
-                return Encoding.UTF8.GetString(buffer, 0, bytesRead);
-            }
-            catch (SocketException ex)
-            {
-                if (ex.SocketErrorCode == SocketError.ConnectionRefused)
-                {
-                    return "Server chua chay.";
-                }
-
-                return "Khong ket noi duoc den Server.";
-            }
-            catch (Exception)
-            {
-                return "Co loi khi gui yeu cau.";
-            }
-        }
-    }
-}</code></pre>
-                <a class="back-top" href="#top">Quay lại đầu trang</a>
-            </section>
-
-            <section id="bai-11" class="exercise">
-                <h2>Bài 11</h2>
-                <h3>Đề câu 11</h3>
-                <p>Nhập một số tự nhiên <code>n</code>. Hãy liệt kê các số Fibonacci nhỏ hơn <code>n</code> là số nguyên tố.</p>
-
-                <h3>Code C# Server</h3>
-                <pre><code class="language-csharp">using System;
-using System.Collections.Generic;
-using System.Net;
-using System.Net.Sockets;
-using System.Text;
-
-namespace ServerApp
-{
-    internal class Program
-    {
-        private const int Port = 5000;
-
-        static void Main()
-        {
-            TcpListener listener = new TcpListener(IPAddress.Any, Port);
-            listener.Start();
-            Console.OutputEncoding = Encoding.UTF8;
-            Console.WriteLine($"Server Bai 11 dang lang nghe tai cong {Port}...");
-
-            while (true)
-            {
-                try
-                {
-                    using TcpClient client = listener.AcceptTcpClient();
-                    using NetworkStream stream = client.GetStream();
-
-                    byte[] buffer = new byte[4096];
-                    int bytesRead = stream.Read(buffer, 0, buffer.Length);
-                    if (bytesRead == 0)
-                    {
-                        Console.WriteLine("Client da dong ket noi.");
-                        continue;
-                    }
-
-                    string request = Encoding.UTF8.GetString(buffer, 0, bytesRead).Trim();
-
-                    string response = HandleRequest(request);
-                    byte[] responseBytes = Encoding.UTF8.GetBytes(response);
-                    stream.Write(responseBytes, 0, responseBytes.Length);
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine("Loi xu ly Client: " + ex.Message);
-                }
-            }
-        }
-
-        private static string HandleRequest(string request)
-        {
-            string[] parts = request.Split('|');
-            if (parts.Length != 2 || parts[0] != "FIBONACCI_PRIME")
-            {
-                return "Yeu cau khong hop le. Dinh dang dung: FIBONACCI_PRIME|n";
-            }
-
-            if (!long.TryParse(parts[1], out long n) || n &lt;= 2)
-            {
-                return "n phai lon hon 2.";
-            }
-
-            List&lt;long&gt; result = new List&lt;long&gt;();
-            long a = 0;
-            long b = 1;
-
-            while (b &lt; n)
-            {
-                if (IsPrime(b))
-                {
-                    result.Add(b);
-                }
-
-                long next = a + b;
-                a = b;
-                b = next;
-            }
-
-            return result.Count == 0
-                ? "Khong co so Fibonacci nguyen to nao nho hon n."
-                : string.Join(", ", result);
-        }
-
-        private static bool IsPrime(long number)
-        {
-            if (number &lt; 2)
-            {
-                return false;
-            }
-
-            for (long i = 2; i * i &lt;= number; i++)
-            {
-                if (number % i == 0)
-                {
-                    return false;
-                }
-            }
-
-            return true;
-        }
-    }
-}</code></pre>
-
-                <h3>Code C# Client</h3>
-                <pre><code class="language-csharp">using System;
-using System.Net.Sockets;
-using System.Text;
-
-namespace ClientApp
-{
-    internal class Program
-    {
-        private const string Host = "127.0.0.1";
-        private const int Port = 5000;
-
-        static void Main()
-        {
-            Console.OutputEncoding = Encoding.UTF8;
-            Console.Write("Nhap n: ");
-            string n = Console.ReadLine() ?? string.Empty;
-
-            string request = $"FIBONACCI_PRIME|{n}";
-            string response = SendRequest(request);
-
-            Console.WriteLine("Cac so Fibonacci nho hon n va la so nguyen to:");
-            Console.WriteLine(response);
-        }
-
-        private static string SendRequest(string request)
-        {
-            try
-            {
-                using TcpClient client = new TcpClient(Host, Port);
-                using NetworkStream stream = client.GetStream();
-
-                byte[] requestBytes = Encoding.UTF8.GetBytes(request);
-                stream.Write(requestBytes, 0, requestBytes.Length);
-
-                byte[] buffer = new byte[4096];
-                int bytesRead = stream.Read(buffer, 0, buffer.Length);
-                if (bytesRead == 0)
-                {
-                    return "Server dong ket noi, khong co du lieu tra ve.";
-                }
-
-                return Encoding.UTF8.GetString(buffer, 0, bytesRead);
-            }
-            catch (SocketException ex)
-            {
-                if (ex.SocketErrorCode == SocketError.ConnectionRefused)
-                {
-                    return "Server chua chay.";
-                }
-
-                return "Khong ket noi duoc den Server.";
-            }
-            catch (Exception)
-            {
-                return "Co loi khi gui yeu cau.";
-            }
-        }
-    }
-}</code></pre>
-                <a class="back-top" href="#top">Quay lại đầu trang</a>
-            </section>
-
-            <section id="bai-12" class="exercise">
-                <h2>Bài 12</h2>
-                <h3>Đề câu 12</h3>
-                <p>Viết chương trình nhập một số nguyên dương <code>n</code> và thực hiện các chức năng sau:</p>
-                <ol>
-                    <li>Tính tổng các chữ số của số nguyên dương.</li>
-                    <li>Phân tích <code>n</code> thành các thừa số nguyên tố.</li>
-                </ol>
-
-                <h3>Code C# Server</h3>
-                <pre><code class="language-csharp">using System;
-using System.Collections.Generic;
-using System.Net;
-using System.Net.Sockets;
-using System.Text;
-
-namespace ServerApp
-{
-    internal class Program
-    {
-        private const int Port = 5000;
-
-        static void Main()
-        {
-            TcpListener listener = new TcpListener(IPAddress.Any, Port);
-            listener.Start();
-            Console.OutputEncoding = Encoding.UTF8;
-            Console.WriteLine($"Server Bai 12 dang lang nghe tai cong {Port}...");
-
-            while (true)
-            {
-                try
-                {
-                    using TcpClient client = listener.AcceptTcpClient();
-                    using NetworkStream stream = client.GetStream();
-
-                    byte[] buffer = new byte[4096];
-                    int bytesRead = stream.Read(buffer, 0, buffer.Length);
-                    if (bytesRead == 0)
-                    {
-                        Console.WriteLine("Client da dong ket noi.");
-                        continue;
-                    }
-
-                    string request = Encoding.UTF8.GetString(buffer, 0, bytesRead).Trim();
-
-                    string response = HandleRequest(request);
-                    byte[] responseBytes = Encoding.UTF8.GetBytes(response);
-                    stream.Write(responseBytes, 0, responseBytes.Length);
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine("Loi xu ly Client: " + ex.Message);
-                }
-            }
-        }
-
-        private static string HandleRequest(string request)
-        {
-            string[] parts = request.Split('|');
-            if (parts.Length != 2 || parts[0] != "SUM_AND_FACTORS")
-            {
-                return "Yeu cau khong hop le. Dinh dang dung: SUM_AND_FACTORS|n";
-            }
-
-            if (!long.TryParse(parts[1], out long n) || n &lt;= 0)
-            {
-                return "n phai la so nguyen duong.";
-            }
-
-            return $"Tong chu so: {DigitSum(n)}{Environment.NewLine}Phan tich thua so nguyen to: {Factorize(n)}";
-        }
-
-        private static int DigitSum(long number)
-        {
-            int sum = 0;
-            long value = number;
-
-            while (value &gt; 0)
-            {
-                sum += (int)(value % 10);
-                value /= 10;
-            }
-
-            return sum;
-        }
-
-        private static string Factorize(long n)
-        {
-            if (n == 1)
-            {
-                return "1";
-            }
-
-            List&lt;long&gt; factors = new List&lt;long&gt;();
-            long value = n;
-
-            for (long divisor = 2; divisor * divisor &lt;= value; divisor++)
-            {
-                while (value % divisor == 0)
-                {
-                    factors.Add(divisor);
-                    value /= divisor;
-                }
-            }
-
-            if (value &gt; 1)
-            {
-                factors.Add(value);
-            }
-
-            return string.Join(" x ", factors);
-        }
-    }
-}</code></pre>
-
-                <h3>Code C# Client</h3>
-                <pre><code class="language-csharp">using System;
-using System.Net.Sockets;
-using System.Text;
-
-namespace ClientApp
-{
-    internal class Program
-    {
-        private const string Host = "127.0.0.1";
-        private const int Port = 5000;
-
-        static void Main()
-        {
-            Console.OutputEncoding = Encoding.UTF8;
-            Console.Write("Nhap so nguyen duong n: ");
-            string n = Console.ReadLine() ?? string.Empty;
-
-            string request = $"SUM_AND_FACTORS|{n}";
-            string response = SendRequest(request);
-
-            Console.WriteLine("Ket qua xu ly:");
-            Console.WriteLine(response);
-        }
-
-        private static string SendRequest(string request)
-        {
-            try
-            {
-                using TcpClient client = new TcpClient(Host, Port);
-                using NetworkStream stream = client.GetStream();
-
-                byte[] requestBytes = Encoding.UTF8.GetBytes(request);
-                stream.Write(requestBytes, 0, requestBytes.Length);
-
-                byte[] buffer = new byte[4096];
-                int bytesRead = stream.Read(buffer, 0, buffer.Length);
-                if (bytesRead == 0)
-                {
-                    return "Server dong ket noi, khong co du lieu tra ve.";
-                }
-
-                return Encoding.UTF8.GetString(buffer, 0, bytesRead);
-            }
-            catch (SocketException ex)
-            {
-                if (ex.SocketErrorCode == SocketError.ConnectionRefused)
-                {
-                    return "Server chua chay.";
-                }
-
-                return "Khong ket noi duoc den Server.";
-            }
-            catch (Exception)
-            {
-                return "Co loi khi gui yeu cau.";
-            }
-        }
-    }
-}</code></pre>
-                <a class="back-top" href="#top">Quay lại đầu trang</a>
+            <section id="exam-06" class="tab-panel" aria-labelledby="tab-06">
+                <article class="panel-section">
+                    <div class="section-title">
+                        <h2>Thông tin đề</h2>
+                    </div>
+                    <dl class="info-grid">
+                        <div class="info-item"><dt>Bài toán</dt><dd>Tạo sản phẩm từ mẫu có sẵn</dd></div>
+                        <div class="info-item"><dt>Dữ liệu</dt><dd>Mock trực tiếp trong code</dd></div>
+                        <div class="info-item"><dt>Tên project</dt><dd>ProductPrototypeApp</dd></div>
+                    </dl>
+                </article>
+
+                <article class="panel-section">
+                    <div class="section-title">
+                        <h2>Section 1 – Cau1_ClassDiagram.md</h2>
+                        <button class="copy-button" type="button" data-copy-source="exam-06-diagram-md">Copy Markdown</button>
+                    </div>
+                    <div class="mermaid-box">
+                        <div class="mermaid-preview" data-mermaid-source="exam-06-mermaid"></div>
+                    </div>
+                    <pre><code id="exam-06-diagram-view" class="language-markdown"></code></pre>
+                </article>
+
+                <article class="panel-section">
+                    <div class="section-title">
+                        <h2>Section 2 – Source Code C#</h2>
+                    </div>
+                    <div class="file-list" data-file-list="exam-06"></div>
+                </article>
+
+                <article class="panel-section">
+                    <div class="section-title">
+                        <h2>Section 3 – README.md</h2>
+                        <button class="copy-button" type="button" data-copy-source="exam-06-readme">Copy README</button>
+                    </div>
+                    <pre><code id="exam-06-readme-view" class="language-markdown"></code></pre>
+                </article>
             </section>
         </main>
     </div>
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            const buttons = document.querySelectorAll("pre > code.language-csharp");
 
-            buttons.forEach(function (codeBlock) {
-                const pre = codeBlock.parentElement;
-                if (!pre) {
+    <textarea id="exam-04-mermaid" class="raw-source">classDiagram
+    direction LR
+
+    class Payment {
+        <<interface>>
+        +Process(decimal amount) void
+    }
+
+    class CashPayment {
+        +Process(decimal amount) void
+    }
+
+    class EWalletPayment {
+        +Process(decimal amount) void
+    }
+
+    class PaymentFactory {
+        <<Factory>>
+        +CreatePayment(string type) Payment$
+    }
+
+    class PaymentService {
+        <<Client-Service>>
+        +Pay(string paymentType, decimal amount) void
+    }
+
+    CashPayment ..|> Payment : implements
+    EWalletPayment ..|> Payment : implements
+
+    PaymentFactory ..> Payment : returns
+    PaymentFactory ..> CashPayment : creates
+    PaymentFactory ..> EWalletPayment : creates
+
+    PaymentService ..> PaymentFactory : uses
+    PaymentService ..> Payment : processes</textarea>
+
+    <textarea id="exam-04-diagram-md" class="raw-source"># Câu 1 – Class Diagram
+
+## Mã đề 04 – Xử lý thanh toán
+
+Pattern áp dụng: **Factory Method Pattern**
+
+```mermaid
+classDiagram
+    direction LR
+
+    class Payment {
+        <<interface>>
+        +Process(decimal amount) void
+    }
+
+    class CashPayment {
+        +Process(decimal amount) void
+    }
+
+    class EWalletPayment {
+        +Process(decimal amount) void
+    }
+
+    class PaymentFactory {
+        <<Factory>>
+        +CreatePayment(string type) Payment$
+    }
+
+    class PaymentService {
+        <<Client-Service>>
+        +Pay(string paymentType, decimal amount) void
+    }
+
+    CashPayment ..|> Payment : implements
+    EWalletPayment ..|> Payment : implements
+
+    PaymentFactory ..> Payment : returns
+    PaymentFactory ..> CashPayment : creates
+    PaymentFactory ..> EWalletPayment : creates
+
+    PaymentService ..> PaymentFactory : uses
+    PaymentService ..> Payment : processes
+```
+
+## Giải thích quan hệ
+
+- `CashPayment` implements `Payment`.
+- `EWalletPayment` implements `Payment`.
+- `PaymentFactory` tạo `CashPayment` hoặc `EWalletPayment`.
+- `PaymentFactory` trả kết quả dưới kiểu `Payment`.
+- `PaymentService` sử dụng `PaymentFactory`.
+- `PaymentService` gọi hành vi thanh toán thông qua `Payment`.</textarea>
+
+    <textarea id="exam-04-Payment.cs" class="raw-source">namespace PaymentProcessing;
+
+public interface Payment
+{
+    void Process(decimal amount);
+}</textarea>
+
+    <textarea id="exam-04-CashPayment.cs" class="raw-source">namespace PaymentProcessing;
+
+public class CashPayment : Payment
+{
+    public void Process(decimal amount)
+    {
+        Console.WriteLine("Phương thức thanh toán: Tiền mặt");
+        Console.WriteLine($"Số tiền: {amount:N0} VND");
+        Console.WriteLine("Kết quả: Thanh toán tiền mặt thành công.");
+    }
+}</textarea>
+
+    <textarea id="exam-04-EWalletPayment.cs" class="raw-source">namespace PaymentProcessing;
+
+public class EWalletPayment : Payment
+{
+    public void Process(decimal amount)
+    {
+        Console.WriteLine("Phương thức thanh toán: Ví điện tử");
+        Console.WriteLine($"Số tiền: {amount:N0} VND");
+        Console.WriteLine("Kết quả: Thanh toán ví điện tử thành công.");
+    }
+}</textarea>
+
+    <textarea id="exam-04-PaymentFactory.cs" class="raw-source">namespace PaymentProcessing;
+
+public static class PaymentFactory
+{
+    public static Payment CreatePayment(string type)
+    {
+        if (string.IsNullOrWhiteSpace(type))
+        {
+            throw new ArgumentException(
+                "Loại thanh toán không được để trống.");
+        }
+
+        return type.Trim().ToUpperInvariant() switch
+        {
+            "CASH" => new CashPayment(),
+            "EWALLET" => new EWalletPayment(),
+            _ => throw new ArgumentException(
+                $"Loại thanh toán '{type}' không được hỗ trợ.")
+        };
+    }
+}</textarea>
+
+    <textarea id="exam-04-PaymentService.cs" class="raw-source">namespace PaymentProcessing;
+
+public class PaymentService
+{
+    public void Pay(string paymentType, decimal amount)
+    {
+        if (amount <= 0)
+        {
+            throw new ArgumentException(
+                "Số tiền thanh toán phải lớn hơn 0.");
+        }
+
+        Payment payment = PaymentFactory.CreatePayment(paymentType);
+        payment.Process(amount);
+    }
+}</textarea>
+
+    <textarea id="exam-04-Program.cs" class="raw-source">using PaymentProcessing;
+
+internal class Program
+{
+    private static void Main(string[] args)
+    {
+        var paymentService = new PaymentService();
+
+        RunPaymentCase(
+            "CASE 1: CASH THÀNH CÔNG",
+            paymentService,
+            "CASH",
+            500_000m);
+
+        RunPaymentCase(
+            "CASE 2: EWALLET THÀNH CÔNG",
+            paymentService,
+            "EWALLET",
+            750_000m);
+
+        RunPaymentCase(
+            "CASE 3: LOẠI KHÔNG HỢP LỆ",
+            paymentService,
+            "CREDIT_CARD",
+            1_000_000m);
+    }
+
+    private static void RunPaymentCase(
+        string title,
+        PaymentService paymentService,
+        string paymentType,
+        decimal amount)
+    {
+        Console.WriteLine();
+        Console.WriteLine($"=== {title} ===");
+        Console.WriteLine($"Input type: {paymentType}");
+        Console.WriteLine($"Input amount: {amount:N0} VND");
+
+        try
+        {
+            paymentService.Pay(paymentType, amount);
+        }
+        catch (ArgumentException ex)
+        {
+            Console.WriteLine("Kết quả: Thất bại");
+            Console.WriteLine($"Lỗi: {ex.Message}");
+        }
+    }
+}</textarea>
+
+    <textarea id="exam-04-readme" class="raw-source"># README – Mã đề 04
+
+## 1. Tên bài toán
+
+Xử lý thanh toán.
+
+## 2. Ngôn ngữ sử dụng
+
+- C#
+- .NET Console Application
+- Không sử dụng database
+- Dữ liệu được mock trực tiếp trong source code
+
+## 3. Pattern/kỹ thuật áp dụng
+
+Bài làm áp dụng Factory Method Pattern.
+
+Payment là interface chung cho các phương thức thanh toán.
+CashPayment và EWalletPayment triển khai Payment.
+
+PaymentFactory nhận loại thanh toán và tạo đối tượng phù hợp.
+PaymentService sử dụng factory thay vì tự tạo các lớp thanh toán.
+
+Cách này giúp tập trung logic tạo object và giảm phụ thuộc giữa service với concrete class.
+
+## 4. Danh sách lớp/interface chính và vai trò
+
+| Lớp/Interface | Vai trò |
+|---|---|
+| `Payment` | Interface khai báo `Process()` |
+| `CashPayment` | Thanh toán bằng tiền mặt |
+| `EWalletPayment` | Thanh toán bằng ví điện tử |
+| `PaymentFactory` | Tạo `Payment` theo loại |
+| `PaymentService` | Xử lý yêu cầu thanh toán |
+| `Program` | Chạy các case demo |
+
+## 5. Luồng hoạt động chương trình
+
+1. `Program` truyền loại thanh toán và số tiền cho `PaymentService`.
+2. `PaymentService` kiểm tra số tiền.
+3. `PaymentService` gọi `PaymentFactory.CreatePayment()`.
+4. Factory tạo object thanh toán phù hợp.
+5. Service gọi `Process()` thông qua `Payment`.
+6. Loại không hợp lệ sẽ báo lỗi.
+
+## 6. Kết quả demo
+
+- Case 1: CASH thanh toán thành công.
+- Case 2: EWALLET thanh toán thành công.
+- Case 3: CREDIT_CARD không được hỗ trợ.
+
+## 7. Lợi ích thiết kế
+
+- Tập trung logic tạo Payment.
+- PaymentService làm việc qua Payment.
+- Dễ thêm loại thanh toán mới.
+- Xử lý loại không hợp lệ tại factory.
+
+## 8. Hướng dẫn chạy chương trình
+
+```bash
+dotnet restore
+dotnet build
+dotnet run
+```</textarea>
+
+    <textarea id="exam-05-mermaid" class="raw-source">classDiagram
+    direction LR
+
+    class Order {
+        +string OrderId
+        +string CustomerName
+        +string ShippingAddress
+        +List~string~ Products
+        +decimal ShippingFee
+        +string? DiscountCode
+        +string? Note
+        +string PaymentMethod
+        +ToString() string
+    }
+
+    class OrderBuilder {
+        <<interface>>
+        +SetOrderId(string orderId) OrderBuilder
+        +SetCustomer(string customerName) OrderBuilder
+        +SetShippingAddress(string address) OrderBuilder
+        +AddProduct(string product) OrderBuilder
+        +SetShippingFee(decimal fee) OrderBuilder
+        +SetDiscountCode(string? code) OrderBuilder
+        +SetNote(string? note) OrderBuilder
+        +SetPaymentMethod(string method) OrderBuilder
+        +Build() Order
+    }
+
+    class OnlineOrderBuilder {
+        -Order _order
+        +SetOrderId(string orderId) OrderBuilder
+        +SetCustomer(string customerName) OrderBuilder
+        +SetShippingAddress(string address) OrderBuilder
+        +AddProduct(string product) OrderBuilder
+        +SetShippingFee(decimal fee) OrderBuilder
+        +SetDiscountCode(string? code) OrderBuilder
+        +SetNote(string? note) OrderBuilder
+        +SetPaymentMethod(string method) OrderBuilder
+        +Build() Order
+    }
+
+    class OrderDirector {
+        +CreateStandardOrder(OrderBuilder builder) Order
+    }
+
+    OnlineOrderBuilder ..|> OrderBuilder : implements
+    OnlineOrderBuilder *-- Order : builds
+    OrderDirector ..> OrderBuilder : uses
+    OrderBuilder ..> Order : returns</textarea>
+
+    <textarea id="exam-05-diagram-md" class="raw-source"># Câu 1 – Class Diagram
+
+## Mã đề 05 – Tạo đơn hàng trực tuyến
+
+Pattern áp dụng: **Builder Pattern**
+
+```mermaid
+classDiagram
+    direction LR
+
+    class Order {
+        +string OrderId
+        +string CustomerName
+        +string ShippingAddress
+        +List~string~ Products
+        +decimal ShippingFee
+        +string? DiscountCode
+        +string? Note
+        +string PaymentMethod
+        +ToString() string
+    }
+
+    class OrderBuilder {
+        <<interface>>
+        +SetOrderId(string orderId) OrderBuilder
+        +SetCustomer(string customerName) OrderBuilder
+        +SetShippingAddress(string address) OrderBuilder
+        +AddProduct(string product) OrderBuilder
+        +SetShippingFee(decimal fee) OrderBuilder
+        +SetDiscountCode(string? code) OrderBuilder
+        +SetNote(string? note) OrderBuilder
+        +SetPaymentMethod(string method) OrderBuilder
+        +Build() Order
+    }
+
+    class OnlineOrderBuilder {
+        -Order _order
+        +SetOrderId(string orderId) OrderBuilder
+        +SetCustomer(string customerName) OrderBuilder
+        +SetShippingAddress(string address) OrderBuilder
+        +AddProduct(string product) OrderBuilder
+        +SetShippingFee(decimal fee) OrderBuilder
+        +SetDiscountCode(string? code) OrderBuilder
+        +SetNote(string? note) OrderBuilder
+        +SetPaymentMethod(string method) OrderBuilder
+        +Build() Order
+    }
+
+    class OrderDirector {
+        +CreateStandardOrder(OrderBuilder builder) Order
+    }
+
+    OnlineOrderBuilder ..|> OrderBuilder : implements
+    OnlineOrderBuilder *-- Order : builds
+    OrderDirector ..> OrderBuilder : uses
+    OrderBuilder ..> Order : returns
+```
+
+## Giải thích quan hệ
+
+- `OnlineOrderBuilder` implements `OrderBuilder`.
+- `OnlineOrderBuilder` xây dựng đối tượng `Order`.
+- `OrderDirector` sử dụng abstraction `OrderBuilder`.
+- Phương thức `Build()` trả về `Order`.</textarea>
+
+    <textarea id="exam-05-Order.cs" class="raw-source">namespace OnlineOrderApp;
+
+public class Order
+{
+    public string OrderId { get; set; } = string.Empty;
+    public string CustomerName { get; set; } = string.Empty;
+    public string ShippingAddress { get; set; } = string.Empty;
+    public List<string> Products { get; set; } = new();
+    public decimal ShippingFee { get; set; }
+    public string? DiscountCode { get; set; }
+    public string? Note { get; set; }
+    public string PaymentMethod { get; set; } = string.Empty;
+
+    public override string ToString()
+    {
+        return $"OrderId: {OrderId}\n" +
+               $"Customer: {CustomerName}\n" +
+               $"Address: {ShippingAddress}\n" +
+               $"Products: {string.Join(", ", Products)}\n" +
+               $"Shipping fee: {ShippingFee:N0} VND\n" +
+               $"Discount code: {DiscountCode ?? "None"}\n" +
+               $"Note: {Note ?? "None"}\n" +
+               $"Payment method: {PaymentMethod}";
+    }
+}</textarea>
+
+    <textarea id="exam-05-OrderBuilder.cs" class="raw-source">namespace OnlineOrderApp;
+
+public interface OrderBuilder
+{
+    OrderBuilder SetOrderId(string orderId);
+    OrderBuilder SetCustomer(string customerName);
+    OrderBuilder SetShippingAddress(string address);
+    OrderBuilder AddProduct(string product);
+    OrderBuilder SetShippingFee(decimal fee);
+    OrderBuilder SetDiscountCode(string? code);
+    OrderBuilder SetNote(string? note);
+    OrderBuilder SetPaymentMethod(string method);
+    Order Build();
+}</textarea>
+
+    <textarea id="exam-05-OnlineOrderBuilder.cs" class="raw-source">namespace OnlineOrderApp;
+
+public class OnlineOrderBuilder : OrderBuilder
+{
+    private readonly Order _order = new();
+
+    public OrderBuilder SetOrderId(string orderId)
+    {
+        _order.OrderId = orderId;
+        return this;
+    }
+
+    public OrderBuilder SetCustomer(string customerName)
+    {
+        _order.CustomerName = customerName;
+        return this;
+    }
+
+    public OrderBuilder SetShippingAddress(string address)
+    {
+        _order.ShippingAddress = address;
+        return this;
+    }
+
+    public OrderBuilder AddProduct(string product)
+    {
+        if (!string.IsNullOrWhiteSpace(product))
+        {
+            _order.Products.Add(product.Trim());
+        }
+
+        return this;
+    }
+
+    public OrderBuilder SetShippingFee(decimal fee)
+    {
+        _order.ShippingFee = fee;
+        return this;
+    }
+
+    public OrderBuilder SetDiscountCode(string? code)
+    {
+        _order.DiscountCode = code;
+        return this;
+    }
+
+    public OrderBuilder SetNote(string? note)
+    {
+        _order.Note = note;
+        return this;
+    }
+
+    public OrderBuilder SetPaymentMethod(string method)
+    {
+        _order.PaymentMethod = method;
+        return this;
+    }
+
+    public Order Build()
+    {
+        if (string.IsNullOrWhiteSpace(_order.OrderId))
+        {
+            throw new InvalidOperationException(
+                "OrderId là bắt buộc.");
+        }
+
+        if (string.IsNullOrWhiteSpace(_order.CustomerName))
+        {
+            throw new InvalidOperationException(
+                "CustomerName là bắt buộc.");
+        }
+
+        if (string.IsNullOrWhiteSpace(_order.ShippingAddress))
+        {
+            throw new InvalidOperationException(
+                "ShippingAddress là bắt buộc.");
+        }
+
+        if (_order.Products.Count == 0)
+        {
+            throw new InvalidOperationException(
+                "Đơn hàng phải có ít nhất một sản phẩm.");
+        }
+
+        if (_order.ShippingFee < 0)
+        {
+            throw new InvalidOperationException(
+                "ShippingFee không được âm.");
+        }
+
+        if (string.IsNullOrWhiteSpace(_order.PaymentMethod))
+        {
+            throw new InvalidOperationException(
+                "PaymentMethod là bắt buộc.");
+        }
+
+        return _order;
+    }
+}</textarea>
+
+    <textarea id="exam-05-OrderDirector.cs" class="raw-source">namespace OnlineOrderApp;
+
+public class OrderDirector
+{
+    public Order CreateStandardOrder(OrderBuilder builder)
+    {
+        return builder
+            .SetOrderId("ORD-001")
+            .SetCustomer("Nguyen Viet Thanh")
+            .SetShippingAddress("Ho Chi Minh City")
+            .AddProduct("Laptop")
+            .AddProduct("Mouse")
+            .SetShippingFee(30_000m)
+            .SetPaymentMethod("COD")
+            .SetNote("Giao giờ hành chính")
+            .Build();
+    }
+}</textarea>
+
+    <textarea id="exam-05-Program.cs" class="raw-source">using OnlineOrderApp;
+
+internal class Program
+{
+    private static void Main(string[] args)
+    {
+        Console.WriteLine(
+            "=== CASE 1: ĐƠN HÀNG CHUẨN BẰNG DIRECTOR ===");
+
+        try
+        {
+            var director = new OrderDirector();
+
+            var standardOrder = director.CreateStandardOrder(
+                new OnlineOrderBuilder());
+
+            Console.WriteLine(standardOrder);
+        }
+        catch (InvalidOperationException ex)
+        {
+            Console.WriteLine($"Lỗi: {ex.Message}");
+        }
+
+        Console.WriteLine();
+        Console.WriteLine(
+            "=== CASE 2: ĐƠN HÀNG TÙY CHỈNH ===");
+
+        try
+        {
+            var customOrder = new OnlineOrderBuilder()
+                .SetOrderId("ORD-002")
+                .SetCustomer("Tran Minh An")
+                .SetShippingAddress("Da Nang")
+                .AddProduct("Keyboard")
+                .SetShippingFee(20_000m)
+                .SetDiscountCode("SALE10")
+                .SetPaymentMethod("EWALLET")
+                .Build();
+
+            Console.WriteLine(customOrder);
+        }
+        catch (InvalidOperationException ex)
+        {
+            Console.WriteLine($"Lỗi: {ex.Message}");
+        }
+
+        Console.WriteLine();
+        Console.WriteLine(
+            "=== CASE 3: THIẾU DỮ LIỆU BẮT BUỘC ===");
+
+        try
+        {
+            var invalidOrder = new OnlineOrderBuilder()
+                .SetOrderId("ORD-003")
+                .AddProduct("Monitor")
+                .SetPaymentMethod("CASH")
+                .Build();
+
+            Console.WriteLine(invalidOrder);
+        }
+        catch (InvalidOperationException ex)
+        {
+            Console.WriteLine("Kết quả: Thất bại");
+            Console.WriteLine($"Lỗi: {ex.Message}");
+        }
+    }
+}</textarea>
+
+    <textarea id="exam-05-readme" class="raw-source"># README – Mã đề 05
+
+## 1. Tên bài toán
+
+Tạo đơn hàng trực tuyến.
+
+## 2. Ngôn ngữ sử dụng
+
+- C#
+- .NET Console Application
+- Không sử dụng database
+- Dữ liệu được mock trực tiếp trong source code
+
+## 3. Pattern/kỹ thuật áp dụng
+
+Bài làm áp dụng Builder Pattern.
+
+Order có nhiều thông tin bắt buộc và tùy chọn.
+OrderBuilder định nghĩa các bước tạo đơn hàng.
+OnlineOrderBuilder triển khai các bước và hỗ trợ method chaining.
+
+OrderDirector dùng builder để tạo đơn hàng chuẩn.
+Build() kiểm tra dữ liệu trước khi trả về Order.
+
+## 4. Danh sách lớp/interface chính và vai trò
+
+| Lớp/Interface | Vai trò |
+|---|---|
+| `Order` | Đối tượng đơn hàng |
+| `OrderBuilder` | Interface định nghĩa các bước tạo đơn |
+| `OnlineOrderBuilder` | Builder tạo đơn hàng trực tuyến |
+| `OrderDirector` | Tạo đơn hàng chuẩn bằng builder |
+| `Program` | Chạy các case demo |
+
+## 5. Luồng hoạt động chương trình
+
+1. Client tạo `OnlineOrderBuilder`.
+2. Director hoặc client gọi các bước cấu hình.
+3. Các setter trả về builder để gọi nối tiếp.
+4. `Build()` kiểm tra dữ liệu bắt buộc.
+5. Nếu hợp lệ, builder trả về `Order`.
+6. Nếu thiếu dữ liệu, chương trình báo lỗi.
+
+## 6. Kết quả demo
+
+- Case 1: Tạo đơn hàng chuẩn bằng `OrderDirector`.
+- Case 2: Tạo đơn hàng tùy chỉnh bằng `OnlineOrderBuilder`.
+- Case 3: Thiếu dữ liệu bắt buộc nên `Build()` báo lỗi.
+
+## 7. Lợi ích thiết kế
+
+- Tránh constructor dài.
+- Tạo Order theo từng bước.
+- Hỗ trợ thuộc tính tùy chọn.
+- Validation tập trung trong Build().
+
+## 8. Hướng dẫn chạy chương trình
+
+```bash
+dotnet restore
+dotnet build
+dotnet run
+```</textarea>
+
+    <textarea id="exam-06-mermaid" class="raw-source">classDiagram
+    direction LR
+
+    class ProductPrototype {
+        <<interface>>
+        +Clone() ProductPrototype
+    }
+
+    class Product {
+        +string ProductId
+        +string Name
+        +string Category
+        +decimal Price
+        +string Description
+        +List~string~ Tags
+        +Clone() ProductPrototype
+        +ToString() string
+    }
+
+    class TemplateRegistry {
+        -Dictionary~string, Product~ _templates
+        +AddTemplate(string key, Product product) void
+        +CreateProduct(string key) Product
+    }
+
+    Product ..|> ProductPrototype : implements
+    TemplateRegistry o-- Product : stores templates
+    TemplateRegistry ..> ProductPrototype : clones</textarea>
+
+    <textarea id="exam-06-diagram-md" class="raw-source"># Câu 1 – Class Diagram
+
+## Mã đề 06 – Tạo sản phẩm từ mẫu có sẵn
+
+Pattern áp dụng: **Prototype Pattern**
+
+```mermaid
+classDiagram
+    direction LR
+
+    class ProductPrototype {
+        <<interface>>
+        +Clone() ProductPrototype
+    }
+
+    class Product {
+        +string ProductId
+        +string Name
+        +string Category
+        +decimal Price
+        +string Description
+        +List~string~ Tags
+        +Clone() ProductPrototype
+        +ToString() string
+    }
+
+    class TemplateRegistry {
+        -Dictionary~string, Product~ _templates
+        +AddTemplate(string key, Product product) void
+        +CreateProduct(string key) Product
+    }
+
+    Product ..|> ProductPrototype : implements
+    TemplateRegistry o-- Product : stores templates
+    TemplateRegistry ..> ProductPrototype : clones
+```
+
+## Giải thích quan hệ
+
+- `Product` implements `ProductPrototype`.
+- `TemplateRegistry` lưu các object mẫu.
+- `TemplateRegistry` gọi `Clone()` khi tạo sản phẩm mới.
+- Registry trả về bản clone, không trả trực tiếp template gốc.</textarea>
+
+    <textarea id="exam-06-ProductPrototype.cs" class="raw-source">namespace ProductPrototypeApp;
+
+public interface ProductPrototype
+{
+    ProductPrototype Clone();
+}</textarea>
+
+    <textarea id="exam-06-Product.cs" class="raw-source">namespace ProductPrototypeApp;
+
+public class Product : ProductPrototype
+{
+    public string ProductId { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
+    public string Category { get; set; } = string.Empty;
+    public decimal Price { get; set; }
+    public string Description { get; set; } = string.Empty;
+    public List<string> Tags { get; set; } = new();
+
+    public ProductPrototype Clone()
+    {
+        return new Product
+        {
+            ProductId = ProductId,
+            Name = Name,
+            Category = Category,
+            Price = Price,
+            Description = Description,
+            Tags = new List<string>(Tags)
+        };
+    }
+
+    public override string ToString()
+    {
+        return $"ProductId: {ProductId}\n" +
+               $"Name: {Name}\n" +
+               $"Category: {Category}\n" +
+               $"Price: {Price:N0} VND\n" +
+               $"Description: {Description}\n" +
+               $"Tags: {string.Join(", ", Tags)}";
+    }
+}</textarea>
+
+    <textarea id="exam-06-TemplateRegistry.cs" class="raw-source">namespace ProductPrototypeApp;
+
+public class TemplateRegistry
+{
+    private readonly Dictionary<string, Product> _templates =
+        new(StringComparer.OrdinalIgnoreCase);
+
+    public void AddTemplate(string key, Product product)
+    {
+        if (string.IsNullOrWhiteSpace(key))
+        {
+            throw new ArgumentException(
+                "Template key không được để trống.");
+        }
+
+        ArgumentNullException.ThrowIfNull(product);
+        _templates[key] = product;
+    }
+
+    public Product CreateProduct(string key)
+    {
+        if (!_templates.TryGetValue(key, out var template))
+        {
+            throw new KeyNotFoundException(
+                $"Không tìm thấy template '{key}'.");
+        }
+
+        return (Product)template.Clone();
+    }
+}</textarea>
+
+    <textarea id="exam-06-Program.cs" class="raw-source">using ProductPrototypeApp;
+
+internal class Program
+{
+    private static void Main(string[] args)
+    {
+        var registry = new TemplateRegistry();
+
+        var laptopTemplate = new Product
+        {
+            ProductId = "TPL-001",
+            Name = "Laptop Basic",
+            Category = "Laptop",
+            Price = 15_000_000m,
+            Description = "Cấu hình cơ bản",
+            Tags = new List<string>
+            {
+                "Office",
+                "Student"
+            }
+        };
+
+        var phoneTemplate = new Product
+        {
+            ProductId = "TPL-002",
+            Name = "Phone Premium",
+            Category = "Phone",
+            Price = 25_000_000m,
+            Description = "Điện thoại cao cấp",
+            Tags = new List<string>
+            {
+                "Premium",
+                "5G"
+            }
+        };
+
+        registry.AddTemplate("LAPTOP_BASIC", laptopTemplate);
+        registry.AddTemplate("PHONE_PREMIUM", phoneTemplate);
+
+        Console.WriteLine(
+            "=== CASE 1: CLONE LAPTOP_BASIC ===");
+
+        var laptopClone =
+            registry.CreateProduct("LAPTOP_BASIC");
+
+        laptopClone.ProductId = "P-001";
+        laptopClone.Name = "Laptop cho Thanh";
+        laptopClone.Tags.Add("Customized");
+
+        Console.WriteLine(laptopClone);
+        Console.WriteLine(
+            $"Khác reference: " +
+            $"{!ReferenceEquals(laptopTemplate, laptopClone)}");
+
+        Console.WriteLine(
+            "Template gốc sau khi sửa clone:");
+
+        Console.WriteLine(laptopTemplate);
+
+        Console.WriteLine();
+        Console.WriteLine(
+            "=== CASE 2: CLONE PHONE_PREMIUM ===");
+
+        var phoneClone =
+            registry.CreateProduct("PHONE_PREMIUM");
+
+        phoneClone.ProductId = "P-002";
+        phoneClone.Price = 23_500_000m;
+
+        Console.WriteLine(phoneClone);
+
+        Console.WriteLine();
+        Console.WriteLine(
+            "=== CASE 3: TEMPLATE KHÔNG TỒN TẠI ===");
+
+        try
+        {
+            var unknown =
+                registry.CreateProduct("TABLET_UNKNOWN");
+
+            Console.WriteLine(unknown);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            Console.WriteLine("Kết quả: Thất bại");
+            Console.WriteLine($"Lỗi: {ex.Message}");
+        }
+    }
+}</textarea>
+
+    <textarea id="exam-06-readme" class="raw-source"># README – Mã đề 06
+
+## 1. Tên bài toán
+
+Tạo sản phẩm từ mẫu có sẵn.
+
+## 2. Ngôn ngữ sử dụng
+
+- C#
+- .NET Console Application
+- Không sử dụng database
+- Dữ liệu được mock trực tiếp trong source code
+
+## 3. Pattern/kỹ thuật áp dụng
+
+Bài làm áp dụng **Prototype Pattern**.
+
+Hệ thống lưu các sản phẩm mẫu trong `TemplateRegistry`. Khi cần tạo sản phẩm mới, registry gọi `Clone()` và trả về object mới thay vì trả trực tiếp template gốc.
+
+Các vai trò:
+
+- `ProductPrototype`: Prototype interface, khai báo `Clone()`.
+- `Product`: Concrete Prototype, triển khai clone.
+- `TemplateRegistry`: Lưu template và trả về bản clone.
+- `Program`: Client tạo template và sử dụng registry.
+
+Danh sách `Tags` được tạo thành một list mới trong `Clone()`, giúp clone không dùng chung collection với template.
+
+Prototype phù hợp vì sản phẩm mới có thể được tạo nhanh từ cấu hình mẫu có sẵn.
+
+Nếu không áp dụng đúng pattern, registry có thể trả trực tiếp template hoặc clone nông khiến việc sửa object mới làm thay đổi dữ liệu mẫu.
+
+## 4. Danh sách lớp/interface chính và vai trò
+
+| Lớp/Interface | Vai trò |
+|---|---|
+| `ProductPrototype` | Prototype interface |
+| `Product` | Concrete Prototype |
+| `TemplateRegistry` | Lưu template và trả về clone |
+| `Program` | Tạo registry và chạy demo |
+
+## 5. Luồng hoạt động chương trình
+
+1. `Program` tạo các template.
+2. Registry lưu template theo key.
+3. Client yêu cầu tạo sản phẩm theo key.
+4. Registry tìm template.
+5. Registry gọi `Clone()`.
+6. Client tùy chỉnh bản clone.
+7. Template gốc không bị thay đổi.
+8. Key không tồn tại phát sinh lỗi.
+
+## 6. Kết quả demo
+
+### Case 1 – Clone laptop
+
+Clone là object mới. Việc sửa tên và `Tags` của clone không làm thay đổi template gốc.
+
+### Case 2 – Clone điện thoại
+
+Tạo sản phẩm từ template khác và thay đổi giá.
+
+### Case 3 – Không hợp lệ
+
+Template `TABLET_UNKNOWN` không tồn tại và chương trình hiển thị lỗi.
+
+## 7. Lợi ích thiết kế
+
+- Tạo object nhanh từ mẫu.
+- Giảm lặp lại cấu hình ban đầu.
+- Clone độc lập với template.
+- Registry quản lý template tập trung.
+- Dễ thêm template mới.
+- Hạn chế thay đổi dữ liệu mẫu ngoài ý muốn.
+
+## 8. Hướng dẫn chạy chương trình
+
+```bash
+dotnet restore
+dotnet build
+dotnet run
+```</textarea>
+
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <script>
+        const examFiles = {
+            "exam-04": [
+                "Payment.cs",
+                "CashPayment.cs",
+                "EWalletPayment.cs",
+                "PaymentFactory.cs",
+                "PaymentService.cs",
+                "Program.cs"
+            ],
+            "exam-05": [
+                "Order.cs",
+                "OrderBuilder.cs",
+                "OnlineOrderBuilder.cs",
+                "OrderDirector.cs",
+                "Program.cs"
+            ],
+            "exam-06": [
+                "ProductPrototype.cs",
+                "Product.cs",
+                "TemplateRegistry.cs",
+                "Program.cs"
+            ]
+        };
+
+        document.addEventListener("DOMContentLoaded", function () {
+            if (window.mermaid) {
+                mermaid.initialize({
+                    startOnLoad: false,
+                    securityLevel: "loose",
+                    theme: "default"
+                });
+            }
+
+            fillStaticBlocks();
+            buildSourceCards();
+            bindCopyButtons();
+            bindTabs();
+            renderMermaidForPanel(document.querySelector(".tab-panel.active"));
+        });
+
+        function fillStaticBlocks() {
+            fillCode("exam-04-diagram-view", "exam-04-diagram-md");
+            fillCode("exam-04-readme-view", "exam-04-readme");
+            fillCode("exam-05-diagram-view", "exam-05-diagram-md");
+            fillCode("exam-05-readme-view", "exam-05-readme");
+            fillCode("exam-06-diagram-view", "exam-06-diagram-md");
+            fillCode("exam-06-readme-view", "exam-06-readme");
+        }
+
+        function buildSourceCards() {
+            Object.entries(examFiles).forEach(function ([examId, files]) {
+                const list = document.querySelector(`[data-file-list="${examId}"]`);
+
+                files.forEach(function (fileName) {
+                    const sourceId = `${examId}-${fileName}`;
+                    const card = document.createElement("section");
+                    card.className = "file-card";
+
+                    const header = document.createElement("div");
+                    header.className = "file-header";
+
+                    const title = document.createElement("h3");
+                    title.className = "file-name";
+                    title.textContent = fileName;
+
+                    const button = document.createElement("button");
+                    button.type = "button";
+                    button.className = "copy-button";
+                    button.dataset.copySource = sourceId;
+                    button.textContent = "Copy code";
+
+                    const pre = document.createElement("pre");
+                    const code = document.createElement("code");
+                    code.className = "language-csharp";
+                    code.textContent = getSource(sourceId);
+
+                    header.append(title, button);
+                    pre.appendChild(code);
+                    card.append(header, pre);
+                    list.appendChild(card);
+                });
+            });
+        }
+
+        function bindTabs() {
+            document.querySelectorAll(".tab-button").forEach(function (button) {
+                button.addEventListener("click", function () {
+                    const tabId = button.dataset.tab;
+
+                    document.querySelectorAll(".tab-button").forEach(function (item) {
+                        item.classList.toggle("active", item === button);
+                    });
+
+                    document.querySelectorAll(".tab-panel").forEach(function (panel) {
+                        panel.classList.toggle("active", panel.id === tabId);
+                    });
+
+                    renderMermaidForPanel(document.getElementById(tabId));
+                });
+            });
+        }
+
+        function bindCopyButtons() {
+            document.addEventListener("click", async function (event) {
+                const button = event.target.closest("[data-copy-source]");
+
+                if (!button) {
                     return;
                 }
 
-                pre.classList.add("copy-ready");
+                const originalText = button.textContent;
 
-                const button = document.createElement("button");
-                button.type = "button";
-                button.className = "copy-button";
-                button.textContent = "Copy code";
+                try {
+                    await copyText(getSource(button.dataset.copySource));
+                    button.textContent = "Đã copy";
+                    button.classList.add("copied");
+                } catch (error) {
+                    button.textContent = "Lỗi copy";
+                }
 
-                button.addEventListener("click", async function () {
-                    const originalText = button.textContent;
-
-                    try {
-                        await copyText(codeBlock.textContent || "");
-                        button.textContent = "Đã copy";
-                    } catch (error) {
-                        button.textContent = "Lỗi copy";
-                    }
-
-                    window.setTimeout(function () {
-                        button.textContent = originalText;
-                    }, 1600);
-                });
-
-                pre.appendChild(button);
+                window.setTimeout(function () {
+                    button.textContent = originalText;
+                    button.classList.remove("copied");
+                }, 1500);
             });
-        });
+        }
+
+        async function renderMermaidForPanel(panel) {
+            if (!panel || !window.mermaid) {
+                return;
+            }
+
+            const previews = panel.querySelectorAll(".mermaid-preview");
+
+            for (const preview of previews) {
+                if (preview.dataset.rendered === "true") {
+                    continue;
+                }
+
+                const source = getSource(preview.dataset.mermaidSource);
+                const renderId = `mermaid-${preview.dataset.mermaidSource}`;
+
+                try {
+                    const result = await mermaid.render(renderId, source);
+                    preview.innerHTML = result.svg;
+                    preview.dataset.rendered = "true";
+                } catch (error) {
+                    preview.textContent = "Không render được Mermaid diagram.";
+                    console.error(error);
+                }
+            }
+        }
+
+        function fillCode(targetId, sourceId) {
+            document.getElementById(targetId).textContent = getSource(sourceId);
+        }
+
+        function getSource(sourceId) {
+            const source = document.getElementById(sourceId);
+            return source ? source.value.trim() : "";
+        }
 
         async function copyText(text) {
             if (navigator.clipboard && window.isSecureContext) {
-                await navigator.clipboard.writeText(text);
-                return;
+                try {
+                    await navigator.clipboard.writeText(text);
+                    return;
+                } catch (error) {
+                    // Fall back below when Clipboard API is blocked by the browser.
+                }
             }
 
             const textArea = document.createElement("textarea");
             textArea.value = text;
             textArea.setAttribute("readonly", "");
             textArea.style.position = "fixed";
+            textArea.style.top = "-1000px";
             textArea.style.opacity = "0";
             document.body.appendChild(textArea);
             textArea.select();
